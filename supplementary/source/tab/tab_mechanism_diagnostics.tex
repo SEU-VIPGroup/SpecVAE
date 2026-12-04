@@ -1,0 +1,17 @@
+\begin{table*}[t]
+  \centering
+  \footnotesize
+  \begin{tabular}{l c c}
+    \toprule
+    Dataset & Residual-Spectrum Align. $\uparrow$ & Cross-Band Gate $\alpha$ \\
+    \midrule
+    ETTm2 & 0.975 & 0.200 \\
+    ECL & 0.790 & 0.222 \\
+    Solar & 0.988 & 0.211 \\
+    Traffic & 0.922 & 0.292 \\
+    Average & 0.919 & 0.231 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Mechanism diagnostics for spectral uncertainty modeling. Residual-spectrum alignment measures whether predicted uncertainty follows empirical residual spectral energy, and the cross-band gate reports the learned latent coupling strength.}
+  \label{tab:mechanism_diagnostics}
+\end{table*}

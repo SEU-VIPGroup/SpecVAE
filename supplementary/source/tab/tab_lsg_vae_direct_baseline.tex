@@ -1,0 +1,17 @@
+\begin{table*}[t]
+  \centering
+  \footnotesize
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Dataset & CRPS & CRPS\_sum & MAE & MSE & RMSE & PICP & QICE \\
+    \midrule
+    ETTh1 & 0.3497 & 1.5836 & 0.4763 & 0.5097 & 0.7139 & 0.000084 & 1.66 \\
+    ETTh2 & 0.3394 & 1.7088 & 0.4306 & 0.4031 & 0.6349 & 0.000063 & 4.37 \\
+    Exchange & 0.1446 & 0.8788 & 0.1777 & 0.0531 & 0.2305 & 0.000297 & 8.38 \\
+    ILI & 0.7350 & 5.3523 & 0.9041 & 2.3903 & 1.5461 & 0.002740 & 6.84 \\
+    \bottomrule
+  \end{tabular}}
+  \caption{Direct time-domain heteroscedastic VAE control under the same evaluation protocol as SpecVAE. LSG-VAE/VolDy-VAE removes the adaptive spectral decomposition and frequency-resolved uncertainty pathway while retaining a time-domain location-scale variational forecaster. QICE is reported in percentage points; PICP is reported as a raw fraction.}
+  \label{tab:lsg_vae_direct_baseline}
+\end{table*}

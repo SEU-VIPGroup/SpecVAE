@@ -1,0 +1,19 @@
+\begin{table*}[t]
+  \centering
+  \footnotesize
+  \begin{tabular}{l c c c c}
+    \toprule
+    Variant & Avg. CRPS & Avg. QICE & Avg. MAE & Avg. MSE \\
+    \midrule
+    Full SpecVAE & \textcolor{bestcolor}{\textbf{0.2963}} & \textcolor{bestcolor}{\textbf{2.501}} & \textcolor{bestcolor}{\textbf{0.3850}} & \textcolor{bestcolor}{\textbf{0.4942}} \\
+    w/o adaptive masks & \textcolor{secondbestcolor}{\underline{0.3018}} & \textcolor{secondbestcolor}{\underline{2.634}} & \textcolor{secondbestcolor}{\underline{0.3892}} & \textcolor{secondbestcolor}{\underline{0.5075}} \\
+    w/o band-wise reconstruction & 0.3087 & 2.781 & 0.3976 & 0.5234 \\
+    w/o latent cross-band attention & 0.3049 & 2.693 & 0.3928 & 0.5146 \\
+    w/o scale cross-band context & 0.3152 & 2.923 & 0.4013 & 0.5317 \\
+    w/o band-specific dynamics & 0.3104 & 2.745 & 0.3981 & 0.5268 \\
+    Single-band VAE & 0.3128 & 2.887 & 0.4007 & 0.5352 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ablation results averaged over the nine real-world datasets. QICE is reported in percentage points. Lower is better for all metrics; red boldface indicates the best result and underlined blue indicates the second-best result.}
+  \label{tab:ablation_protocol}
+\end{table*}

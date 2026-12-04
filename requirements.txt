@@ -1,0 +1,8 @@
+torch
+lightning
+jsonargparse[signatures]
+numpy
+pandas
+pyyaml
+tensorboard
+pytest

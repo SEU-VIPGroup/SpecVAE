@@ -1,0 +1,39 @@
+\begin{table*}[!t]
+  \centering
+  \footnotesize
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{cc|ccccccccc}
+    \toprule
+    Models & Metric & ETTh1 & ETTh2 & ETTm1 & ETTm2 & ECL & EXG & ILI & Solar & Traffic \\
+    \midrule
+    TimeGrad & MAE & 0.813 & 1.496 & 0.831 & 0.967 & 0.504 & 1.058 & 1.414 & 0.446 & 0.535 \\
+    (ICML'21) & MSE & 1.062 & 3.462 & 1.218 & 1.690 & 0.505 & 1.567 & 4.197 & 0.475 & 0.983 \\
+    \midrule
+    CSDI & MAE & 0.708 & 0.900 & 0.752 & 1.069 & 0.822 & 1.081 & 1.481 & 0.675 & 0.925 \\
+    (NeurIPS'21) & MSE & 0.949 & 1.226 & 1.002 & 1.723 & 1.007 & 1.701 & 4.515 & 0.763 & 1.731 \\
+    \midrule
+    TimeDiff & MAE & \textcolor{secondbestcolor}{\underline{0.479}} & 0.485 & 0.477 & 0.333 & 0.764 & 0.446 & 1.169 & 0.713 & 0.784 \\
+    (ICML'23) & MSE & \textcolor{secondbestcolor}{\underline{0.517}} & 0.456 & 0.537 & 0.268 & 0.879 & 0.402 & 3.958 & 0.821 & 1.350 \\
+    \midrule
+    DiffusionTS & MAE & 0.774 & 1.411 & 0.744 & 1.232 & 0.856 & 1.564 & 1.788 & 0.740 & 0.815 \\
+    (ICLR'24) & MSE & 1.089 & 3.273 & 1.030 & 2.372 & 1.072 & 3.628 & 6.053 & 0.749 & 1.473 \\
+    \midrule
+    TMDM & MAE & 0.607 & 0.490 & 0.455 & 0.395 & 0.359 & 0.430 & 1.175 & 0.316 & 0.425 \\
+    (ICLR'24) & MSE & 0.696 & 0.512 & 0.494 & 0.315 & 0.257 & 0.334 & 3.636 & 0.250 & 0.679 \\
+    \midrule
+    NsDiff & MAE & 0.523 & 0.490 & 0.455 & 0.352 & \textcolor{bestcolor}{\textbf{0.306}} & 0.412 & 0.985 & 0.307 & \textcolor{secondbestcolor}{\underline{0.373}} \\
+    (ICML'25) & MSE & 0.594 & 0.514 & 0.488 & 0.281 & \textcolor{bestcolor}{\textbf{0.209}} & 0.300 & 2.846 & 0.242 & \textcolor{secondbestcolor}{\underline{0.637}} \\
+    \midrule
+    PPM & MAE & 0.499 & \textcolor{secondbestcolor}{\underline{0.429}} & \textcolor{secondbestcolor}{\underline{0.389}} & \textcolor{secondbestcolor}{\underline{0.304}} & 0.367 & \textcolor{secondbestcolor}{\underline{0.403}} & 1.187 & 0.283 & 0.388 \\
+    (ICML'26) & MSE & 0.538 & \textcolor{secondbestcolor}{\underline{0.447}} & \textcolor{secondbestcolor}{\underline{0.374}} & \textcolor{secondbestcolor}{\underline{0.234}} & 0.235 & 0.318 & 3.562 & 0.228 & 0.651 \\
+    \midrule
+    K$^2$VAE & MAE & 0.480 & 0.486 & 0.409 & 0.343 & 0.346 & 0.371 & \textcolor{secondbestcolor}{\underline{0.830}} & \textcolor{secondbestcolor}{\underline{0.239}} & 0.378 \\
+    (ICML'25) & MSE & 0.525 & 0.506 & 0.384 & 0.276 & 0.255 & \textcolor{secondbestcolor}{\underline{0.287}} & \textcolor{secondbestcolor}{\underline{2.703}} & \textcolor{secondbestcolor}{\underline{0.211}} & 0.644 \\
+    \midrule
+    SpecVAE & MAE & \textcolor{bestcolor}{\textbf{0.456}} & \textcolor{bestcolor}{\textbf{0.411}} & \textcolor{bestcolor}{\textbf{0.377}} & \textcolor{bestcolor}{\textbf{0.281}} & \textcolor{secondbestcolor}{\underline{0.308}} & \textcolor{bestcolor}{\textbf{0.371}} & \textcolor{bestcolor}{\textbf{0.716}} & \textcolor{bestcolor}{\textbf{0.209}} & \textcolor{bestcolor}{\textbf{0.334}} \\
+    \textbf{(ours)} & MSE & \textcolor{bestcolor}{\textbf{0.481}} & \textcolor{bestcolor}{\textbf{0.386}} & \textcolor{bestcolor}{\textbf{0.354}} & \textcolor{bestcolor}{\textbf{0.214}} & \textcolor{secondbestcolor}{\underline{0.221}} & \textcolor{bestcolor}{\textbf{0.273}} & \textcolor{bestcolor}{\textbf{1.732}} & \textcolor{bestcolor}{\textbf{0.186}} & \textcolor{bestcolor}{\textbf{0.597}} \\
+    \bottomrule
+  \end{tabular}}
+  \caption{MAE/MSE result on nine real-world datasets. Lower is better, \textcolor{bestcolor}{\textbf{boldface}} indicates the best result, and \textcolor{secondbestcolor}{\underline{underlined blue}} indicates the second-best result among reported methods.}
+  \label{tab:point_forecast_results}
+\end{table*}
