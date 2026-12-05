@@ -65,12 +65,45 @@ Generation details and the full visualization are in Supplementary Material~\ref
     \label{fig:real_spectral_main}
 \end{figure}
 
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figs/showcase_etth1.pdf}
+    \caption{Qualitative 95\% prediction intervals on the same ETTh1 test window. Columns compare SpecVAE, NsDiff, and TMDM under a shared vertical scale. The dashed line separates observed context from the forecast horizon.}
+    \label{fig:showcase_etth1_main}
+\end{figure*}
+
 \paragraph{Real-checkpoint alignment.}
 Figure~\ref{fig:real_spectral_main} compares the retained uncertainty profile with empirical residual spectral energy on Solar.
 Their Spearman correlation is 0.986, and both concentrate in the low-frequency non-DC region.
 Together with the high-frequency synthetic case, this shows data-dependent allocation rather than a fixed preference for higher frequencies.
 Additional checkpoint diagnostics are in Supplementary Material~\ref{appendix:mechanism_diagnostics} and~\ref{appendix:real_spectral_uncertainty}.
-The profile evaluates frequency allocation; aggregate calibration is measured separately by CRPS and QICE.
+
+
+\input{tab/tab_checkpoint_main}
+
+\paragraph{Across-dataset diagnostics.}
+Table~\ref{tab:checkpoint_main} extends the checkpoint analysis to ETTm2, ECL, Solar, and Traffic.
+For each checkpoint, we average the retained uncertainty profile over forecast times and channels and compare it with the empirical residual power spectrum.
+Residual-spectrum alignment (RSA) is the Spearman correlation between these profiles across frequencies.
+The reported full-grid RSA ranges from 0.790 on ECL to 0.988 on Solar, with an average of 0.919.
+The Solar value differs slightly from Figure~\ref{fig:real_spectral_main}, which excludes the DC bin before computing its non-DC alignment.
+This comparison distinguishes agreement over the complete spectral profile from agreement among oscillatory components.
+
+The learned latent cross-band gates range from 0.200 to 0.292, compared with their initialization at 0.1.
+The checkpoints therefore retain nonzero cross-band exchange alongside their band-specific paths.
+Together with the component ablations, these results connect the model's predictive gains with an inspectable spectral representation and learned interactions between bands.
+
+\subsection{Qualitative Prediction Intervals}
+\label{sec:qualitative_visualization}
+
+
+
+Figure~\ref{fig:showcase_etth1_main} compares the forecast distributions on a shared periodic ETTh1 window.
+SpecVAE follows the repeated rise--fall pattern while expanding its 95\% interval around sharper drops.
+NsDiff also captures the periodic pattern, but its interval width oscillates more closely with the predicted cycles.
+TMDM gives a smoother uncertainty envelope that under-represents several negative excursions in this example.
+The visualization makes the aggregate scores concrete: predictive means and interval widths respond differently to the same local changes.
+The additional ETTh2, ETTm1, ETTm2, and ECL windows are provided in Supplementary Material~\ref{appendix:additional_showcases}.
 
 \subsection{Efficiency Analysis}
 \label{sec:efficiency_analysis}
