@@ -1,0 +1,9 @@
+{
+  "dataset_type": "SolarEnergy",
+  "horizon": 192,
+  "dc_removed": true,
+  "frequency_bins": 22,
+  "batches": 2,
+  "observations": 29,
+  "residual_spectrum_alignment": 0.9857142857142858
+}

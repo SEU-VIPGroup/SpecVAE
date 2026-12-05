@@ -1,0 +1,39 @@
+\begin{table*}[t]
+  \caption{Experiment result on nine real-world datasets. Lower is better, boldface indicates the best result, and underlining indicates the second-best result among reported methods.}
+  \label{tab:main_results}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{cc|ccccccccc}
+    \toprule
+    Models & Metric & ETTh1 & ETTh2 & ETTm1 & ETTm2 & ECL & EXG & ILI & Solar & Traffic \\
+    \midrule
+    TimeGrad & CRPS & 0.606 & 1.212 & 0.647 & 0.775 & 0.397 & 0.826 & 1.140 & 0.293 & 0.407 \\
+    (ICML'21) & QICE & 6.731 & 9.488 & 6.693 & 6.962 & 7.118 & 9.464 & 6.519 & 7.378 & 4.581 \\
+    \midrule
+    CSDI & CRPS & 0.492 & 0.647 & 0.524 & 0.817 & 0.577 & 0.855 & 1.244 & 0.432 & 1.418 \\
+    (NeurIPS'21) & QICE & 3.107 & 5.331 & 2.828 & 8.106 & 7.506 & 7.864 & 7.693 & 9.957 & 13.613 \\
+    \midrule
+    TimeDiff & CRPS & 0.465 & 0.471 & 0.464 & 0.316 & 0.750 & 0.433 & 1.153 & 0.700 & 0.771 \\
+    (ICML'23) & QICE & 14.931 & 14.813 & 14.795 & 13.385 & 15.466 & 14.556 & 14.942 & 14.914 & 15.439 \\
+    \midrule
+    DiffusionTS & CRPS & 0.603 & 1.168 & 0.574 & 1.035 & 0.633 & 1.251 & 1.612 & 0.470 & 0.668 \\
+    (ICLR'24) & QICE & 6.423 & 9.577 & 5.605 & 9.959 & 8.205 & 10.411 & 10.090 & \textcolor{secondbestcolor}{\underline{6.627}} & 5.958 \\
+    \midrule
+    TMDM & CRPS & 0.452 & 0.383 & 0.375 & 0.289 & 0.461 & 0.336 & 0.967 & 0.350 & 0.557 \\
+    (ICLR'24) & QICE & 2.821 & 4.471 & 2.567 & 2.610 & 10.562 & 6.393 & 6.217 & 9.342 & 10.676 \\
+    \midrule
+    NsDiff & CRPS & 0.392 & 0.358 & 0.346 & \textcolor{secondbestcolor}{\underline{0.256}} & 0.290 & 0.324 & 0.806 & 0.300 & 0.378 \\
+    (ICML'25) & QICE & \textcolor{secondbestcolor}{\underline{1.470}} & \textcolor{secondbestcolor}{\underline{2.074}} & \textcolor{secondbestcolor}{\underline{2.041}} & \textcolor{secondbestcolor}{\underline{2.030}} & 6.685 & 5.930 & \textcolor{secondbestcolor}{\underline{5.598}} & 6.820 & \textcolor{secondbestcolor}{\underline{3.601}} \\
+    \midrule
+    PPM & CRPS & 0.384 & \textcolor{secondbestcolor}{\underline{0.333}} & 0.359 & 0.261 & \textcolor{secondbestcolor}{\underline{0.251}} & \textcolor{secondbestcolor}{\underline{0.321}} & 1.120 & 0.262 & 0.396 \\
+    (ICML'26) & QICE & 1.747 & 3.066 & 3.096 & 2.128 & 5.457 & \textcolor{secondbestcolor}{\underline{5.066}} & 12.746 & \textcolor{secondbestcolor}{\underline{3.858}} & 4.207 \\
+    \midrule
+    K$^2$VAE & CRPS & \textcolor{secondbestcolor}{\underline{0.374}} & 0.546 & \textcolor{secondbestcolor}{\underline{0.326}} & 0.302 & 0.269 & 0.369 & \textcolor{secondbestcolor}{\underline{0.766}} & \textcolor{secondbestcolor}{\underline{0.186}} & \textcolor{secondbestcolor}{\underline{0.291}} \\
+    (ICML'25) & QICE & 3.252 & 5.587 & 4.070 & 4.339 & \textcolor{secondbestcolor}{\underline{2.210}} & 6.504 & 5.880 & 5.402 & 3.630 \\
+    \midrule
+    SpecVAE & CRPS & \textcolor{bestcolor}{\textbf{0.340}} & \textcolor{bestcolor}{\textbf{0.307}} & \textcolor{bestcolor}{\textbf{0.284}} & \textcolor{bestcolor}{\textbf{0.217}} & \textcolor{bestcolor}{\textbf{0.241}} & \textcolor{bestcolor}{\textbf{0.285}} & \textcolor{bestcolor}{\textbf{0.575}} & \textcolor{bestcolor}{\textbf{0.145}} & \textcolor{bestcolor}{\textbf{0.265}} \\
+    \textbf{(ours)} & QICE & \textcolor{bestcolor}{\textbf{1.257}} & \textcolor{bestcolor}{\textbf{1.773}} & \textcolor{bestcolor}{\textbf{1.696}} & \textcolor{bestcolor}{\textbf{1.603}} & \textcolor{bestcolor}{\textbf{1.341}} & \textcolor{bestcolor}{\textbf{4.120}} & \textcolor{bestcolor}{\textbf{5.489}} & \textcolor{bestcolor}{\textbf{0.980}} & \textcolor{bestcolor}{\textbf{3.336}} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}

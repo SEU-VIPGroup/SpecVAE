@@ -16,3 +16,5 @@ datasets/
 *.blg
 *.bbl
 /supplementary/source/SpecVAE_AAAI2027_Appendix.pdf
+!/paper/source/SpecVAE_AAAI2027_Appendix_labels.aux
+/paper/source/SpecVAE_AAAI2027.pdf

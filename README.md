@@ -6,9 +6,20 @@ Implementation and supplementary material for **Beyond Temporal Heteroscedastici
 
 School of Computer Science and Engineering, Southeast University; Department of Fundamental and Applied Mathematics, Francisk Skorina Gomel State University.
 
-## Supplementary material
+## Paper and supplementary material
 
-[Read or download the technical appendix](supplementary/SpecVAE_Appendix.pdf). Sections A–K correspond to the supplementary-section references in the conference paper. Editable LaTeX sources and build instructions are in [supplementary/source](supplementary/source).
+[Read the camera-ready paper](paper/SpecVAE_AAAI2027.pdf) ([LaTeX source](paper/source)). The paper has 7 content pages and 8 pages including references. Its experiments report the main comparison, component ablations, synthetic frequency localization, real-checkpoint spectral alignment, and efficiency.
+
+[Read or download the technical appendix](supplementary/SpecVAE_Appendix.pdf) ([LaTeX source](supplementary/source)). Supplementary Material E contains the reconstruction-gradient derivation, idealized fixed-variance spectral analysis, and covariance aggregation analysis. Full auxiliary experiment tables and qualitative interval showcases remain in their corresponding appendix sections.
+
+The Solar diagnostic figure can be regenerated from the archived data without rerunning inference:
+
+```bash
+python -m pip install matplotlib
+python scripts/render_solar_profile.py --output solar_profile.pdf
+```
+
+Its CSV and diagnostic metadata are in [supplementary/figure-data](supplementary/figure-data).
 
 ## Framework setup
 

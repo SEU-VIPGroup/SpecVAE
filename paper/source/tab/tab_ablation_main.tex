@@ -1,0 +1,20 @@
+\begin{table}[t]
+  \caption{Component ablations averaged over nine datasets. Lower is better; QICE is in percentage points. Full point-metric results are in the supplementary material.}
+  \label{tab:ablation_main}
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrr}
+    \toprule
+    Variant & CRPS & QICE \\
+    \midrule
+    Full SpecVAE & \textcolor{bestcolor}{\textbf{0.2963}} & \textcolor{bestcolor}{\textbf{2.501}} \\
+    w/o adaptive masks & \textcolor{secondbestcolor}{\underline{0.3018}} & \textcolor{secondbestcolor}{\underline{2.634}} \\
+    w/o band-wise reconstruction & 0.3087 & 2.781 \\
+    w/o latent cross-band attention & 0.3049 & 2.693 \\
+    w/o scale cross-band context & 0.3152 & 2.923 \\
+    w/o band-specific dynamics & 0.3104 & 2.745 \\
+    Single-band VAE & 0.3128 & 2.887 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

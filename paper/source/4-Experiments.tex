@@ -1,0 +1,88 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We evaluate forecasting quality, the contribution of the spectral components, and the frequency allocation of predictive uncertainty.
+
+\input{tab/tab1}
+
+\subsection{Real-World Benchmark Evaluation}
+\label{sec:setting_I}
+
+\paragraph{Datasets and settings.}
+We use nine real-world benchmarks: ETTh1, ETTh2, ETTm1, ETTm2, Electricity (ECL), Exchange (EXG), ILI, Solar, and Traffic~\cite{Zhou2021Informer,Wu2021Autoformer}.
+Following the long-horizon probabilistic protocol of NsDiff~\cite{Ye2025NsDiff}, input length is 168 and prediction length is 192, except for ILI where the prediction length is 36.
+SpecVAE uses three adaptive bands, Adam optimization with weight decay $10^{-5}$, and KL weight $\beta=10^{-3}$.
+Configurations are run with seeds $\{1,2,3\}$ for 10 epochs, selecting checkpoints by validation CRPS.
+Dataset-specific patch lengths and learning rates are selected on the validation split (Supplementary Material~\ref{appendix:training_details}).
+We generate 100 predictive samples for test evaluation.
+
+\paragraph{Baselines and metrics.}
+We compare with TimeGrad~\cite{Rasul2021TimeGrad}, CSDI~\cite{Tashiro2021CSDI}, TimeDiff~\cite{shen2023non}, DiffusionTS~\cite{yuan2024diffusionts}, TMDM~\cite{li2024transformer}, NsDiff~\cite{Ye2025NsDiff}, PPM~\cite{Li2026PPM}, and K$^2$VAE~\cite{Wu2025K2VAE}.
+Publicly reported baseline entries are used where available under the same benchmark protocol, without additional rerunning or retuning.
+A direct time-domain heteroscedastic VAE control~\cite{Wang2026VolDyVAE} is reported in Supplementary Material~\ref{appendix:lsg_vae_baseline}.
+CRPS~\cite{Hersbach2000CRPS} and QICE assess the synthesized predictive distribution; MAE and MSE assess its mean.
+Lower is better for all four metrics, and QICE is expressed in percentage points.
+Formal definitions are in Supplementary Material~\ref{appendix:metrics}.
+
+\paragraph{Results.}
+Table~\ref{tab:main_results} shows that SpecVAE achieves the lowest CRPS and QICE on all nine datasets.
+Average CRPS is reduced by 21.7\% relative to NsDiff and 21.8\% relative to PPM.
+These gains span ETT, energy, exchange-rate, epidemiological, solar, and traffic data.
+The point-forecast results in Supplementary Material~\ref{appendix:point_forecast} show the lowest MAE and MSE on eight datasets, with average reductions of 17.6\% and 27.3\% over NsDiff.
+ECL is the exception, where NsDiff has slightly lower point errors.
+Thus, the distributional improvements accompany strong predictive means.
+
+\subsection{Component Ablations}
+\label{sec:ablation_main}
+
+\input{tab/tab_ablation_main}
+
+We ablate the adaptive masks, band-wise reconstruction, latent cross-band attention, scale cross-band context, and band-specific dynamics, and compare against a single-band VAE.
+All variants use the same dataset-specific configuration, splits, training budget, checkpoint selection, and sample count as the full model.
+Table~\ref{tab:ablation_main} reports averages over the nine datasets.
+Every tested removal increases CRPS and QICE.
+Removing band-wise reconstruction increases CRPS from 0.2963 to 0.3087, supporting the role of explicit band-level supervision.
+Removing scale cross-band context gives the largest CRPS and QICE increases among the tested variants, to 0.3152 and 2.923.
+This identifies scale interaction as an important component of the uncertainty estimates.
+Full MAE/MSE results and the replacement protocols are in Supplementary Material~\ref{appendix:ablation_protocol}.
+
+\subsection{Spectral Uncertainty Diagnostics}
+\label{sec:spectral_diagnostics_main}
+
+\input{tab/tab_synthetic_main}
+
+\paragraph{Controlled localization.}
+On band-limited synthetic data, we test whether the retained uncertainty profile localizes a known noise band.
+Peak Frequency Error (PFE) measures the displacement of its dominant peak from the known target, while Spectral Profile MSE (SP-MSE) measures profile mismatch.
+Table~\ref{tab:synthetic_main} shows that SpecVAE reduces PFE from 0.2604 for NsDiff to 0.0052 and SP-MSE from 15615.84 to 1166.37.
+The target-band energy ratios are similar, so the difference is sharper localization within the band rather than simply placing more uncertainty mass there.
+Generation details and the full visualization are in Supplementary Material~\ref{appendix:synthetic_frequency_localization}.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figs/real_spectral_uncertainty_solar.pdf}
+    \caption{Predicted spectral uncertainty and residual spectral energy for 29 Solar test windows. Profiles are normalized after excluding the DC bin; their Spearman correlation is 0.986.}
+    \label{fig:real_spectral_main}
+\end{figure}
+
+\paragraph{Real-checkpoint alignment.}
+Figure~\ref{fig:real_spectral_main} compares the retained uncertainty profile with empirical residual spectral energy on Solar.
+Their Spearman correlation is 0.986, and both concentrate in the low-frequency non-DC region.
+Together with the high-frequency synthetic case, this shows data-dependent allocation rather than a fixed preference for higher frequencies.
+Additional checkpoint diagnostics are in Supplementary Material~\ref{appendix:mechanism_diagnostics} and~\ref{appendix:real_spectral_uncertainty}.
+The profile evaluates frequency allocation; aggregate calibration is measured separately by CRPS and QICE.
+
+\subsection{Efficiency Analysis}
+\label{sec:efficiency_analysis}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figs/inference_time_bubble.pdf}
+    \caption{Accuracy and inference-time comparison on ETTh1. Bubble size denotes latency for a batch of eight windows and 20 predictive samples on one NVIDIA RTX 4090.}
+    \label{fig:inference_time_bubble}
+\end{figure}
+
+For input length 168 and horizon 192, SpecVAE takes 150.53\,ms per inference batch, compared with 921.58\,ms for NsDiff under the shared setting in Figure~\ref{fig:inference_time_bubble}.
+This is the lowest measured latency among the compared methods and accompanies the lowest CRPS and MSE in this benchmark.
+One-shot VAE sampling avoids iterative reverse diffusion.
+Full efficiency results and forecast showcases are in Supplementary Material~\ref{appendix:efficiency_details} and~\ref{appendix:additional_showcases}.

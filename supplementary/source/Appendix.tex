@@ -118,6 +118,7 @@ We compare this residual spectrum with the frequency-resolved uncertainty profil
 \begin{equation}
     \hat{s}(f)=\mathbb{E}_{t,c}\left[\sigma^2(f,t,c)\right].
 \end{equation}
+The plotted SolarEnergy diagnostic uses 29 test windows across two batches.
 Both profiles are normalized by their own maxima for shape comparison.
 We remove the zero-frequency/DC bin before plotting because the SolarEnergy residual spectrum is dominated by the mean-level component; the non-DC plot better exposes the relative allocation of uncertainty across oscillatory frequencies.
 The residual-spectrum alignment (RSA) is the Spearman correlation between $\hat{s}(f)$ and $r(f)$ over the plotted non-DC frequency bins.
@@ -144,91 +145,63 @@ Combined with Table~\ref{tab:mechanism_diagnostics}, the visualization shows tha
 \subsection{Spectral Uncertainty Weighting}
 \label{appendix:spectral_weighting}
 
-The band-wise heteroscedastic NLL in Eq.~(22) gives a frequency-domain view of the training signal.
-Let $Y(f)$ and $\hat{Y}(f)$ denote the discrete Fourier transforms of a target and prediction.
-By Parseval's theorem, the quadratic part of the loss can be written as
+\subsubsection{Aggregate and Band-wise Reconstruction Gradients}
+For a scalar target $y_t$ and Gaussian prediction with mean $\mu_t$ and positive scale $\sigma_t$, the negative log-likelihood contribution is
 \begin{equation}
-    \mathcal{L}_{\mathrm{spectral}} = \sum_f \frac{|Y(f) - \hat{Y}(f)|^2}{\sigma^2(f)} + \log \sigma(f),
+    \ell_t=\log\sigma_t+\frac{(y_t-\mu_t)^2}{2\sigma_t^2}.
+\end{equation}
+Holding the scale fixed when differentiating with respect to the mean gives
+\begin{equation}
+    \frac{\partial\ell_t}{\partial\mu_t}
+    =\frac{\mu_t-y_t}{\sigma_t^2}.
+    \label{eq:temporal_grad}
+\end{equation}
+An aggregate likelihood applies this weight to the mixed residual at each time step and channel.
+SpecVAE's historical reconstruction applies the same calculation separately to each decomposed band:
+\begin{equation}
+    \frac{\partial\mathcal{L}_{rec}}{\partial\mu^{(b)}_{t,c}}
+    =\frac{1}{TC}\frac{\mu^{(b)}_{t,c}-u^{(b)}_{t,c}}{\sigma^{(b)2}_{t,c}}.
+\end{equation}
+Thus, at fixed predicted scales, larger band-wise variances attenuate the corresponding mean-residual gradients.
+The full parameter gradient also includes derivatives through the scale heads, shared latent states, and learned decomposition.
+
+\subsubsection{Fixed-Variance Spectral Analysis}
+A frequency-diagonal objective gives an idealized view of inverse-variance weighting.
+Let $F$ be a unitary discrete Fourier transform, $Y=Fy$, and $g_\theta=F\hat{\mu}_\theta$.
+For fixed positive frequency variances $v_f$, define
+\begin{equation}
+    \mathcal{L}_{spec}(\theta)
+    =\frac{1}{2}\sum_f\left(\frac{|Y(f)-g_\theta(f)|^2}{v_f}+\log v_f\right).
     \label{eq:appendix_spectral_loss}
 \end{equation}
-where $\sigma(f)$ is the learned uncertainty scale at frequency $f$.
-This expression shows that frequencies assigned larger uncertainty receive smaller residual weight, while stable frequencies remain more strongly penalized.
-The mechanism is therefore a frequency-selective reweighting of the learning signal.
 
-\begin{theorem}[Frequency-Wise Error and Spectral Gradient Reweighting]
+\begin{proposition}[Fixed-Variance Spectral Gradient Weighting]
 \label{thm:appendix_spectral_bias}
-Consider $y_t = \mu_t + \epsilon_t$, where $\mu_t$ is a smooth signal and $\epsilon_t$ has spectral heteroscedasticity with $\mathrm{Var}[\hat{\epsilon}(f)] = \sigma^2(f)$.
-Then:
-\begin{enumerate}
-    \item An unweighted squared-error fit inherits frequency-dependent error:
-    \begin{equation}
-        \mathbb{E}\left[\|\hat{\mu}_{\mathrm{MSE}}(f) - \mu(f)\|^2\right] \propto \sigma^2(f),
-    \end{equation}
-    so high-noise frequencies contribute disproportionate residual energy.
-    \item Under the spectrally weighted objective, the gradient contribution of frequency $f$ is rescaled by inverse variance:
-    \begin{equation}
-        \nabla_\theta \mathcal{L}_{\mathrm{spec}}(f)
-        \propto
-        \frac{1}{\sigma^2(f)}
-        \left(\hat{\mu}_\theta(f) - Y(f)\right)
-        \nabla_\theta \hat{\mu}_\theta(f).
-    \end{equation}
-    High-uncertainty frequencies therefore exert smaller effective influence during gradient-based learning.
-\end{enumerate}
-\end{theorem}
+With $v_f$ fixed independently of $\theta$, the spectral objective has gradient
+\begin{equation}
+    \nabla_\theta\mathcal{L}_{spec}
+    =\frac{1}{2}\sum_f\frac{1}{v_f}\nabla_\theta|Y(f)-g_\theta(f)|^2.
+\end{equation}
+Each squared-residual gradient contribution is therefore weighted by inverse frequency variance.
+\end{proposition}
 
 \begin{proof}
-Consider a data-generating process:
-\begin{equation}
-    y_t = \mu_t + \epsilon_t, \quad t = 1, \ldots, T,
-\end{equation}
-where $\mu_t$ is a deterministic trend and $\epsilon_t$ is a zero-mean noise process with spectral heteroscedasticity.
-
-\textbf{Step 1: Frequency-Domain Representation.}
-By the Discrete Fourier Transform (DFT), we have:
-\begin{align}
-    Y(f) &= \mu(f) + \hat{\epsilon}(f), \\
-    \mathbb{E}[|\hat{\epsilon}(f)|^2] &= \sigma^2(f),
-\end{align}
-where $Y(f)$, $\mu(f)$, $\hat{\epsilon}(f)$ are the DFTs of $y_t$, $\mu_t$, $\epsilon_t$ respectively, and $\sigma^2(f)$ is the power spectral density of the noise.
-
-\textbf{Step 2: MSE Error in the Frequency Domain.}
-By Parseval's theorem, the MSE objective is:
-\begin{equation}
-    \mathcal{L}_{\mathrm{MSE}} = \sum_t (y_t - \hat{\mu}_t)^2 = \sum_f |Y(f) - \hat{\mu}(f)|^2.
-\end{equation}
-The MSE-optimal estimator is $\hat{\mu}_{\mathrm{MSE}}(f) = Y(f) = \mu(f) + \hat{\epsilon}(f)$ for all $f$.
-Therefore:
-\begin{equation}
-    \mathbb{E}[|\hat{\mu}_{\mathrm{MSE}}(f) - \mu(f)|^2] = \mathbb{E}[|\hat{\epsilon}(f)|^2] = \sigma^2(f).
-\end{equation}
-When $\sigma^2(f)$ is large for volatile components, the unweighted MSE objective inherits larger expected error at those frequencies.
-
-\textbf{Step 3: Impact on Temporal Estimation.}
-By the inverse DFT, the temporal estimation error is:
-\begin{equation}
-    \mathbb{E}[\|\hat{\mu}_{\mathrm{MSE}} - \mu\|^2] = \sum_f \sigma^2(f).
-\end{equation}
-This sum is dominated by frequencies with large noise power, so high-variance components exert a disproportionate influence on the unweighted objective.
-
-\textbf{Step 4: Spectrally Weighted Gradient Reweighting.}
-Consider the spectrally weighted objective:
-\begin{equation}
-    \mathcal{L}_{\mathrm{spec}} = \sum_f \frac{|Y(f) - \hat{\mu}(f)|^2}{\sigma^2(f)} + \log \sigma(f).
-\end{equation}
-Assuming access to the true $\sigma^2(f)$, the optimal estimator is obtained by:
-\begin{equation}
-    \nabla_{\hat{\mu}(f)} \mathcal{L}_{\mathrm{spec}} = \frac{2}{\sigma^2(f)} (\hat{\mu}(f) - Y(f)) = 0,
-\end{equation}
-which gives $\hat{\mu}_{\mathrm{spec}}(f) = Y(f)$ in the unconstrained pointwise case. The important effect is therefore not a different pointwise optimum, but different training dynamics for a parameterized model.
-
-During gradient-based optimization with a parameterized model $\hat{\mu}_\theta$, the gradient becomes:
-\begin{equation}
-    \nabla_\theta \mathcal{L}_{\mathrm{spec}} = \sum_f \frac{2}{\sigma^2(f)} (\hat{\mu}_\theta(f) - Y(f)) \nabla_\theta \hat{\mu}_\theta(f).
-\end{equation}
-The $1/\sigma^2(f)$ factor down-weights gradients from noisy high-frequency components, effectively reducing the learning rate at frequencies where the signal-to-noise ratio is low.
-This reduces the effective influence of high-variance frequencies during training, while preserving their contribution to the final predictive distribution through the learned uncertainty scale.
+The terms $\log v_f$ are constant with respect to $\theta$.
+Differentiating the remaining terms gives the stated expression.
 \end{proof}
+
+For an unconstrained frequency-wise fit to $Y(f)=\mu(f)+\hat\epsilon(f)$ with zero-mean noise and $\mathbb{E}|\hat\epsilon(f)|^2=v_f$, both weighted and unweighted objectives attain their pointwise optimum at $g(f)=Y(f)$.
+The resulting fitting error satisfies $\mathbb{E}|g(f)-\mu(f)|^2=v_f$.
+The weighting analysis characterizes gradient rescaling in a parameterized model; it does not by itself establish a reduction in forecasting risk.
+
+\subsubsection{Relation to the Implemented Objective}
+For time-varying reconstruction weights $D=\operatorname{diag}(\sigma_t^2)$ and residual vector $r$, unitary transformation gives
+\begin{equation}
+    r^\top D^{-1}r=(Fr)^*\left(FD^{-1}F^*\right)(Fr).
+\end{equation}
+The transformed weight matrix is generally dense.
+Consequently, the frequency-diagonal objective above is an idealized analysis, while the implemented learning mechanism is band-wise heteroscedastic reconstruction with time- and channel-dependent scales.
+Adaptive masks and band-specific paths connect these reconstruction gradients to spectral structure; the future likelihood is evaluated on the aggregated predictive distribution.
 
 \subsection{Variance Aggregation with Adaptive Spectral Masks}
 \label{appendix:variance_aggregation}
@@ -249,7 +222,7 @@ Under the diagonal spectral covariance approximation, the cross-band covariance 
 \end{proposition}
 
 \begin{proof}
-By the orthogonality of Fourier basis functions, the DFT coefficients of $\epsilon_t$ at different frequencies are uncorrelated for stationary noise processes (Wiener-Khinchin theorem).
+Non-overlapping Fourier partitions have zero cross-band covariance when their Fourier coefficients are uncorrelated.
 With soft spectral masks, each component can be written as $\epsilon_t^{(b)} = \sum_f M^{(b)}(f)\hat{\epsilon}(f)e^{i2\pi ft}$.
 Hard non-overlapping masks recover the uncorrelated partition as a special case, in which the cross-covariance term vanishes and the variance sum is exact.
 For learned soft masks, the masks are normalized by a partition-of-unity constraint but can still overlap in their effective passbands.
@@ -526,6 +499,29 @@ The main tables report $100\times\mathrm{QICE}$ in percentage points.
 \section{Additional Showcase Visualizations}
 \label{appendix:additional_showcases}
 
+\subsection{ETTh1 Prediction Intervals}
+\label{appendix:etth1_showcase}
+
+Figure~\ref{fig:showcase_etth1} provides a qualitative view of the predictive distributions behind the aggregate metrics.
+On the ETTh1 example, all methods observe the same periodic context and are evaluated on the same prediction horizon.
+SpecVAE follows the repeated rise--fall pattern while expanding its 95\% interval around sharper drops, indicating locally adaptive rather than uniform uncertainty.
+NsDiff also captures periodic variation, but its interval oscillations are more tightly tied to the predicted cycles, while TMDM produces a smoother uncertainty envelope that under-represents several negative excursions.
+The example matches the aggregate pattern in the main benchmark: lower CRPS and QICE are accompanied by a structured, locally adaptive forecast distribution.
+Additional showcases on ETTh2, ETTm1, ETTm2, and ECL are provided in Supplementary Material~\ref{appendix:additional_showcases}.
+
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{figs/showcase_etth1.pdf}
+    \caption{Qualitative 95\% prediction interval showcase on ETTh1.
+    The three columns compare SpecVAE, NsDiff, and TMDM on the same test window, using a shared vertical scale.
+    The dashed line marks the transition from observed context to the prediction horizon.}
+    \label{fig:showcase_etth1}
+\end{figure*}
+
+
+\subsection{Additional Datasets}
+
 Figure~\ref{fig:showcase_additional_datasets} provides additional qualitative 95\% prediction interval comparisons on ETTh2, ETTm1, ETTm2, and ECL.
 Each row uses a shared vertical scale across SpecVAE, NsDiff, and TMDM, so differences in interval width and mean trajectory are directly comparable within the same dataset.
 Across these examples, SpecVAE generally preserves the low-frequency trend while allocating broader intervals to segments with larger local variation.
@@ -533,17 +529,12 @@ NsDiff often produces flexible but highly oscillatory uncertainty bands, which c
 TMDM tends to generate smoother mean and uncertainty trajectories; this gives visually compact intervals in several panels but can under-cover abrupt changes or larger-amplitude excursions.
 These qualitative patterns are consistent with the motivation of frequency-aware uncertainty modeling: uncertainty should expand where volatile spectral components dominate and remain comparatively restrained around stable trend components.
 
-\twocolumn[{%
-    \begin{center}
-        \includegraphics[width=\textwidth]{figs/showcase_additional_datasets.pdf}
-        \refstepcounter{figure}\label{fig:showcase_additional_datasets}
-        \parbox{\textwidth}{\small
-        \textbf{Figure~\thefigure: Additional 95\% prediction interval showcases.}
-        Rows correspond to ETTh2, ETTm1, ETTm2, and ECL, and columns correspond to SpecVAE, NsDiff, and TMDM.
-        Within each row, all three models use the same vertical scale.
-        The dashed line separates the observed context from the prediction horizon.}
-    \end{center}
-}]
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figs/showcase_additional_datasets.pdf}
+    \caption{Additional 95\% prediction interval showcases. Rows correspond to ETTh2, ETTm1, ETTm2, and ECL, and columns correspond to SpecVAE, NsDiff, and TMDM. Within each row, all three models use the same vertical scale. The dashed line separates context from the prediction horizon.}
+    \label{fig:showcase_additional_datasets}
+\end{figure*}
 
 \section{Use of Large Language Models}
 \label{sec:supp-llm-use}

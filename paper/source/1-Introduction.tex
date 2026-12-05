@@ -1,0 +1,49 @@
+\section{Introduction}
+\label{sec:intro}
+
+Probabilistic time series forecasting estimates the predictive distribution of future observations to support risk-aware decisions in applications such as energy and finance~\cite{Gneiting2014ProbForecasting,Hong2016ProbLoadForecast,Sezer2020FinanceDL}.
+Recent latent-variable~\cite{Wu2025K2VAE,Wei2025TARFVAE} and diffusion-based forecasters~\cite{Rasul2021TimeGrad,Ye2025NsDiff} learn distributions over future trajectories, while heteroscedastic regression explicitly predicts input-dependent scales~\cite{Nix1994MeanVariance,lazaro2011variational}.
+These approaches capture possible future outcomes and changes in their uncertainty over time.
+
+Temporal variation is one aspect of uncertainty in a mixed-frequency signal.
+Real-world sequences combine trends, seasonal cycles, and higher-frequency fluctuations~\cite{Oppenheim1999DiscreteTimeSignal}, whose uncertainty can differ across components and evolve over time.
+The dominant uncertain component depends on the data: uncertainty may concentrate around slow changes or more rapid fluctuations.
+We call this variation across frequency components spectral heteroscedasticity.
+An aggregate temporal scale $\sigma_t$ summarizes the combined uncertainty but leaves its allocation across these components implicit, as illustrated in Figure~\ref{fig:motivation}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/spectral_motivation.pdf}
+\caption{Temporal vs.\ spectral uncertainty modeling.
+For a mixed-frequency signal, a time-domain scale $\sigma_t$ summarizes aggregate uncertainty without explicitly allocating it to low-, mid-, and high-frequency components.
+SpecVAE retains frequency-resolved scales $\sigma(f,t)$ derived from band-wise uncertainty estimates, making this allocation explicit.}
+\label{fig:motivation}
+\end{figure}
+
+The modeling gap concerns explicit frequency-band scales and their use in learning.
+Joint forecast samples can encode spectral structure; explicit band-wise scales additionally let the model associate different residual contributions with different uncertainty levels.
+The design challenge is to learn these scales together with band-specific predictive components, use them to guide learning, and combine the components into a standard time-domain forecast.
+
+We instantiate this design in SpecVAE, a variational forecasting framework for frequency-aware uncertainty dynamics.
+Learnable soft masks first decompose the input into adaptive spectral bands.
+Each band is encoded into a dedicated latent space, refined through cross-band interaction, evolved by band-specific dynamics, and decoded into location and scale parameters.
+All-band synthesis then forms the final predictive distribution, while a mask-weighted uncertainty profile $\sigma(f,t)$ retains the estimated allocation across frequencies.
+This connects component-level uncertainty modeling with standard probabilistic forecasting.
+
+To train these components, SpecVAE combines band-wise heteroscedastic reconstruction of the historical window with a forecasting likelihood on the aggregated future distribution.
+The Gaussian forecasting likelihood applies one inverse-variance weight to the mixed residual at each time step and channel.
+Historical reconstruction assigns these weights separately within each band, reducing the influence of high-variance residuals on the corresponding mean gradients.
+We also analyze an idealized spectral objective with fixed noise variances to characterize frequency-wise mean-gradient rescaling.
+
+We evaluate the resulting forecasts on nine real-world long-horizon benchmarks.
+SpecVAE achieves the lowest CRPS and QICE in the main comparison and the lowest MAE and MSE on eight datasets.
+Ablations show that removing band-wise reconstruction or cross-band scale context increases average CRPS and QICE.
+Synthetic tests show improved localization of uncertainty around the known noise band, while real-checkpoint diagnostics show alignment with residual spectral energy.
+SpecVAE also has the lowest measured inference latency in the shared ETTh1 benchmark.
+
+Our contributions are as follows:
+\begin{itemize}
+    \item We formulate spectral heteroscedasticity and introduce SpecVAE to model coupled, time-varying band-wise uncertainty while retaining a frequency-resolved profile.
+    \item We show that predicted variances rescale reconstruction gradients and derive inverse-variance frequency weighting for an idealized spectral objective with fixed variances.
+    \item We show that forecasting gains accompany uncertainty localization in synthetic data and residual-spectrum alignment in real checkpoints, with ablations supporting the role of band-wise supervision and cross-band scale context.
+\end{itemize}

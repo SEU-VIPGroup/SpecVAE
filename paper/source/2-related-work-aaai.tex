@@ -1,0 +1,22 @@
+\section{Related Works}
+\label{sec:related}
+
+Probabilistic forecasters differ in how they parameterize and evolve predictive uncertainty.
+DeepAR~\cite{Salinas2020DeepAR} uses autoregressive likelihoods, while DeepState~\cite{rangapuram2018deep} combines neural conditioning with a probabilistic state-space model.
+TimeGrad~\cite{Rasul2021TimeGrad} generates conditional forecasts through autoregressive diffusion.
+NsDiff~\cite{Ye2025NsDiff} introduces conditional location-scale endpoints and an uncertainty-aware noise schedule to accommodate time-varying variance.
+Among variational forecasters, K$^2$VAE~\cite{Wu2025K2VAE} couples Koopman latent dynamics with Kalman-based uncertainty refinement.
+
+Signal decomposition provides a complementary design axis to uncertainty parameterization.
+Autoformer and FEDformer combine component decomposition with temporal or spectral processing~\cite{Wu2021Autoformer,zhou2022fedformer}, while FITS and FreTS learn predictive transformations in the frequency domain~\cite{Xu2023FITS,yi2024frequency}.
+FreDN~\cite{An2026FreDN} is particularly relevant because its learnable sigmoid masks split embedded Fourier coefficients into complementary trend and seasonal components.
+It trains point forecasts using a frequency-domain absolute-error objective.
+SpecVAE uses soft multi-band masks on STFT coefficients to organize a probabilistic forecast, making the decomposition serve band-wise uncertainty modeling.
+
+Frequency decomposition also supports probabilistic residual modeling.
+FALDA~\cite{Wang2025FALDA} uses amplitude-ranked Fourier coefficients to separate non-stationary, stationary, and noise components.
+Dedicated predictors form the preliminary forecast, and a conditional diffusion branch generates its residual using the historical noise component as conditioning information.
+This design explicitly connects component separation with probabilistic learning.
+Where FALDA assigns residual generation to a diffusion branch, SpecVAE assigns location-scale parameters to every adaptive band and couples the band-wise scale estimates through cross-band context.
+Band-wise historical reconstruction supplies inverse-variance residual weighting, while the future likelihood is evaluated after aggregation.
+The retained frequency profile is a learned-mask attribution of these decoded scales, linking the band-wise parameterization to spectral diagnostics.

@@ -1,0 +1,87 @@
+\documentclass[letterpaper]{article}
+\usepackage{aaai2027}
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\usepackage{natbib}
+\usepackage{xr}
+\externaldocument{SpecVAE_AAAI2027_Appendix_labels}
+\usepackage{caption}
+\frenchspacing
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{dsfont}
+\usepackage{pifont}
+
+\definecolor{bestcolor}{HTML}{000000}
+\definecolor{secondbestcolor}{HTML}{000000}
+
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\newcommand{\method}{SpecVAE}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Beyond Temporal Heteroscedasticity: Frequency-Aware Uncertainty Dynamics for Probabilistic Time Series Forecasting}
+
+% AAAI-27 Main Track camera-ready author information.
+\author{
+Yijun Wang\textsuperscript{\rm 1},
+Larysa Marchanka\textsuperscript{\rm 2},
+Xiu-Shen Wei\textsuperscript{\rm 1}\corresponding
+}
+\affiliations{
+\textsuperscript{\rm 1}School of Computer Science and Engineering, Southeast University, Nanjing, China\\
+\textsuperscript{\rm 2}Department of Fundamental and Applied Mathematics,\\
+Francisk Skorina Gomel State University, Gomel, Belarus\\
+wang-yj@seu.edu.cn, lmarchenko@gsu.by, weixs@seu.edu.cn
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Probabilistic time series forecasting usually represents aleatoric uncertainty through time-domain samples, quantiles, or a single scale at each prediction step.
+This representation overlooks spectral heteroscedasticity, where trends, seasonal components, and high-frequency fluctuations can have different noise profiles.
+We propose \method{}, a variational forecaster that models uncertainty across adaptive spectral bands.
+\method{} combines learnable spectral decomposition, band-wise latent dynamics, cross-band uncertainty coupling, and an all-band location-scale decoder.
+The model outputs the predictive distribution used by standard forecasting metrics and keeps frequency-resolved scales for diagnosis.
+Its heteroscedastic objective reweights spectral residuals by learned variance, reducing the effective training influence of high-variance components.
+On nine real-world long-horizon forecasting datasets, \method{} achieves the best CRPS and QICE in the main comparison, and the best MAE and MSE on eight datasets.
+Synthetic and real-checkpoint diagnostics further show that the retained uncertainty spectrum aligns with frequency-localized residual structure.
+The evidence supports frequency-resolved uncertainty modeling as a useful inductive bias for probabilistic forecasting.
+Code and supplementary material are available at \url{https://github.com/wangyijunlyy/SpecVAE}.
+\end{abstract}
+
+\input{1-Introduction}
+\input{2-related-work-aaai}
+\input{3-Method}
+\input{4-Experiments}
+\input{5-Conclusion}
+
+\section*{Acknowledgments}
+This research work is supported by the Big Data Computing Center of Southeast University.
+
+\bibliography{example_paper}
+
+\end{document}
