@@ -64,7 +64,7 @@ wang-yj@seu.edu.cn, lmarchenko@gsu.by, weixs@seu.edu.cn
 Probabilistic time series forecasting usually represents aleatoric uncertainty through time-domain samples, quantiles, or a single scale at each prediction step.
 This representation overlooks spectral heteroscedasticity, where trends, seasonal components, and high-frequency fluctuations can have different noise profiles.
 We propose \method{}, a variational forecaster that models uncertainty across adaptive spectral bands.
-\method{} combines learnable spectral decomposition, band-wise latent dynamics, cross-band uncertainty coupling, and an all-band location-scale decoder.
+\method{} combines learnable spectral decomposition, band-wise latent projections, cross-band uncertainty coupling, and a band-wise location-scale decoder.
 The model outputs the predictive distribution used by standard forecasting metrics and keeps frequency-resolved scales for diagnosis.
 Its heteroscedastic objective reweights spectral residuals by learned variance, reducing the effective training influence of high-variance components.
 On nine real-world long-horizon forecasting datasets, \method{} achieves the best CRPS and QICE in the main comparison, and the best MAE and MSE on eight datasets.

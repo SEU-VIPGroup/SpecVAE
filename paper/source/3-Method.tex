@@ -5,14 +5,13 @@
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\linewidth]{figs/Method.pdf}
-    \caption{Overview of the SpecVAE Framework. The input series is normalized and decomposed into adaptive spectral bands by learnable soft masks over STFT coefficients. Each band is encoded into an independent latent space, refined by gated cross-band attention, evolved through band-specific spectral latent dynamics, and decoded by dual location and scale heads that predict $\mu^{(b)}$ and $\sigma^{(b)}$. Spectral synthesis aggregates all adaptive bands into the final predictive distribution under a diagonal spectral covariance approximation while retaining the band-wise scales for frequency-resolved uncertainty analysis.}
+    \caption{Overview of the SpecVAE Framework. The input series is normalized and decomposed into adaptive spectral bands by learnable soft masks over STFT coefficients. Each band is encoded into an independent latent space, refined by gated cross-band attention, projected to the future horizon by band-specific linear maps, and decoded by dual location and scale heads that predict $\mu^{(b)}$ and $\sigma^{(b)}$. Predictive aggregation combines the outputs of all adaptive bands into the final predictive distribution under a diagonal band-covariance approximation while retaining the band-wise scales for frequency-resolved uncertainty analysis.}
     \label{fig:architecture}
 \end{figure*}
 
 \subsection{Problem Formulation}
 \label{subsec:problem_formulation}
 
-\subsubsection{Probabilistic Forecasting with Spectral Structure}
 We consider multivariate time series forecasting.
 Let $\boldsymbol{\mathcal{X}} = \{\mathbf{x}_t\}_{t=1}^L$ denote a historical look-back window of length $L$, where $\mathbf{x}_t \in \mathbb{R}^C$ contains $C$ observed variables at time step $t$.
 The objective is to model the conditional predictive distribution of the future horizon $\boldsymbol{\mathcal{Y}} = \{\mathbf{x}_t\}_{t=L+1}^{L+H}$:
@@ -32,10 +31,10 @@ A time series $\{y_t\}$ exhibits spectral heteroscedasticity if its noise proces
 where $\sigma^{(b_1)}_t \neq \sigma^{(b_2)}_t$ for at least some bands $b_1 \neq b_2$ and time steps $t$.
 \end{definition}
 
-\subsection{The SpecVAE Framework}
+\subsection{SpecVAE Framework}
 
-SpecVAE models frequency-dependent uncertainty through adaptive bands, band-specific dynamics, and cross-band interactions.
-As depicted in Figure~\ref{fig:architecture}, SpecVAE consists of four modules: (1) adaptive spectral decomposition, which learns soft spectral masks over the input time-frequency representation; (2) band-wise variational encoding, which maps each adaptive band to an independent latent space; (3) frequency-aware latent dynamics, which evolves each band's state with band-specific parameters; and (4) a spectral location-scale decoder, which produces band-wise means and scales and aggregates all adaptive bands into the future predictive distribution.
+SpecVAE models frequency-dependent uncertainty through adaptive bands, band-specific latent projections, and cross-band interactions.
+As depicted in Figure~\ref{fig:architecture}, SpecVAE consists of four modules: (1) adaptive spectral decomposition, which learns soft spectral masks over the input time-frequency representation; (2) band-wise variational encoding, which maps each adaptive band to an independent latent space; (3) band-wise latent projection, which maps each band's past latent states to the future horizon; and (4) a band-wise location-scale decoder, which produces band-wise means and scales and aggregates all adaptive bands into the future predictive distribution.
 
 
 \subsubsection{Learnable Spectral Decomposition}
@@ -74,7 +73,7 @@ The mask logits are initialized from coarse low-, mid-, and high-frequency templ
 In the current implementation, the masks are shared across variables and applied independently to each channel's STFT coefficients.
 This parameter-efficient choice uses a common spectral partition while leaving channel-specific amplitudes, phases, latent states, and output scales to capture variable heterogeneity.
 The masks are frequency-dependent but time-invariant within a forecasting window: $\mathbf{M}^{(b)}(f)$ is shared across variables and STFT frames $\tau$.
-This design treats the masks as learnable global passbands, while temporal variation is captured by the STFT coefficients, the band-specific latent dynamics, and the time-varying scales $\boldsymbol{\sigma}^{(b)}_t$.
+This design treats the masks as learnable global passbands, while temporal variation is captured by the STFT coefficients, the band-specific latent projections, and the time-varying scales $\boldsymbol{\sigma}^{(b)}_t$.
 This separation keeps the decomposition additive and identifiable: the masks define shared frequency coordinates, while channel- and time-specific behavior is expressed through the coefficients and downstream probabilistic dynamics.
 
 
@@ -99,23 +98,25 @@ In all experiments, $\alpha$ is initialized to $0.1$ and optimized end-to-end wi
 This mechanism models uncertainty propagation across frequencies, for example when high-frequency volatility affects low-frequency trend estimation.
 
 
-\subsubsection{Frequency-aware Latent Dynamics}
+\subsubsection{Band-wise Latent Projection}
 
-For each frequency band, we evolve the past latent representations to the future horizon via a band-specific latent projection:
+For each frequency band, we map the past latent representations to the future horizon via a band-specific linear projection:
 \begin{equation}
     \mathbf{Z}^{(b)}_{future} = \mathrm{Proj}^{(b)}(\mathrm{Flatten}(\hat{\mathbf{Z}}^{(b)}_{past})) \in \mathbb{R}^{M \times D},
 \end{equation}
 where $M$ is the number of future patches.
-This design reflects the observation that different frequency bands evolve at different rates: low-frequency trends change slowly and require long-range dependencies, while high-frequency fluctuations are more local and transient.
-Each projection $\mathrm{Proj}^{(b)}$ is an independent linear layer, enabling each band to learn its own characteristic dynamics.
+Each projection $\mathrm{Proj}^{(b)}$ is an independent linear layer that maps the flattened past latent states to $M$ future patch states of dimension $D$.
+Separate projection parameters let each band learn a distinct mapping from its historical representation to the forecasting horizon.
+Each future patch can use the full historical latent window through $\hat{\mathbf{Z}}^{(b)}_{past}$, which already incorporates cross-band context.
+The projection produces all future latent states in a single pass.
 
 
-\subsubsection{Spectral Location-Scale Decoding}
+\subsubsection{Band-wise Location-Scale Decoding}
 \label{subsec:spectral_decoder}
 
 For each frequency band $b$, a dual-head decoder produces band-specific location and scale parameters.
 
-\paragraph{Band-wise Location Head}
+\paragraph{Location Head}
 The location head predicts the central tendency for each band:
 \begin{equation}
     \boldsymbol{\mu}^{(b)} = \mathrm{MLP}_\mu^{(b)}(\mathbf{Z}^{(b)}),
@@ -125,7 +126,7 @@ The decoder operates in the time domain, so the predicted future contribution is
 Frequency locality is instead maintained by the masked STFT inputs, band-specific latent paths, and the band-wise historical reconstruction loss, which anchors each decoder to the corresponding learned passband.
 Accordingly, the retained uncertainty spectrum below should be interpreted as a mask-weighted attribution of decoded band scales to frequencies, not as an explicit full spectral likelihood over future Fourier coefficients.
 
-\paragraph{Band-wise Scale Head with Cross-Band Volatility Dynamics}
+\paragraph{Scale Head with Cross-Band Context}
 Rather than predicting $\sigma_t^{(b)}$ independently at each step, we model the temporal coherence of volatility within each band using a lightweight recurrent scale head.
 The scale head first estimates provisional band-wise scales, then concatenates the other bands' provisional scales as cross-band context for a second recurrent pass:
 \begin{align}
@@ -142,10 +143,10 @@ The scale head first estimates provisional band-wise scales, then concatenates t
 \end{align}
 where $\mathrm{GRU}^{(b)}_{\mathrm{vol}}$ maintains a band-specific volatility state, the concatenated cross-band scale context allows uncertainty in one frequency band to inform the scale estimate of another, and $\xi = 10^{-6}$ ensures numerical stability.
 
-\paragraph{All-Band Spectral Synthesis and Uncertainty Aggregation}
+\paragraph{Predictive Aggregation}
 The final prediction is obtained by aggregating the decoded contribution from every adaptive band.
 Let $\mathcal{B}=\{1,\ldots,B\}$ denote the full set of learned spectral bands.
-The predictive distribution is synthesized as
+The predictive mean and variance are aggregated as
 \begin{align}
     \boldsymbol{\mu}_t &= \mathrm{RevIN}^{-1}\left(\sum_{b \in \mathcal{B}} \boldsymbol{\mu}^{(b)}_t\right), \\
     \boldsymbol{\sigma}_t^2 &= \sum_{b \in \mathcal{B}} \boldsymbol{\sigma}^{(b)2}_t.
@@ -165,10 +166,11 @@ Supplementary Material~\ref{appendix:synthetic_frequency_localization} uses this
 \subsection{Training Objective}
 \label{subsec:objective}
 
-\subsubsection{The Composite Spectral Loss}
-
-The training objective maximizes a spectral ELBO.
-In the implemented model, the historical reconstruction term is supervised band-by-band after learnable decomposition, while the future predictive term is evaluated on the aggregated predictive distribution because the true future band decomposition is unobserved at training time.
+We train SpecVAE with band-wise reconstruction loss, aggregated future prediction loss, and KL regularization of the latent posterior.
+For reconstruction, each decoder is supervised by its own masked historical band, $\tilde{\boldsymbol{\mathcal{X}}}^{(b)}$.
+For forecasting, all decoded contributions are combined before comparison with the observed future sequence $\boldsymbol{\mathcal{Y}}$.
+The KL term regularizes each band's variational posterior toward a standard Gaussian prior, with $\beta$ controlling its weight.
+This objective requires no target decomposition of the unobserved future bands.
 The total loss $\mathcal{L}$ is:
 \begin{align}
     \mathcal{L} &= \sum_{b=1}^{B} \underbrace{\mathcal{L}^{(b)}_{rec}}_{\text{Band-$b$ recon.}}
@@ -181,7 +183,7 @@ Each band-specific reconstruction loss is computed using the heteroscedastic Gau
     \mathcal{L}^{(b)}_{\mathrm{NLL}}(\mathbf{u}^{(b)}) = \frac{1}{TC} \sum_{t,c} \left( \log \boldsymbol{\sigma}^{(b)}_{t,c} + \frac{(\mathbf{u}^{(b)}_{t,c} - \boldsymbol{\mu}^{(b)}_{t,c})^2}{2\boldsymbol{\sigma}^{(b)2}_{t,c}} \right).
     \label{eq:band_nll}
 \end{equation}
-The future prediction term uses the same Gaussian NLL on the synthesized output:
+The future prediction term uses the same Gaussian NLL on the aggregated output:
 \begin{equation}
     \mathcal{L}_{pred}
     =
@@ -193,7 +195,7 @@ The future prediction term uses the same Gaussian NLL on the synthesized output:
     \right),
     \label{eq:future_nll}
 \end{equation}
-where $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$ are obtained by the all-band spectral synthesis in Eq.~\eqref{eq:variance_aggregation}.
+where $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$ are obtained by predictive aggregation in Eq.~\eqref{eq:variance_aggregation}.
 This keeps the training target faithful to the observed forecasting task while still forcing the latent representation and reconstruction channel to organize uncertainty by frequency.
 The distinction is important: the historical channel supervises every decomposed band, while the future channel evaluates the aggregated predictive distribution against the observed future target.
 

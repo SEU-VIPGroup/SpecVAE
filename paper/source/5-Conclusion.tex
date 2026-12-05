@@ -2,10 +2,10 @@
 \label{sec:conclusion}
 
 We introduced SpecVAE, a probabilistic forecaster that models aleatoric uncertainty across learned spectral bands rather than only through a single time-varying scale.
-The model combines adaptive spectral decomposition, band-wise latent dynamics, cross-band coupling, and an all-band location-scale decoder, retaining frequency-resolved uncertainty while producing a standard predictive distribution for evaluation.
+The model combines adaptive spectral decomposition, band-wise latent projections, cross-band coupling, and a band-wise location-scale decoder, retaining frequency-resolved uncertainty while producing a standard predictive distribution for evaluation.
 Across real-world benchmarks, ablations, and a controlled synthetic study, frequency-aware uncertainty modeling improved probabilistic forecasts without sacrificing point accuracy and localized uncertainty in the relevant spectral region.
 These findings point to two practical takeaways.
 First, frequency-resolved scales are not only a diagnostic output; through heteroscedastic spectral weighting, they also reshape the learning signal by reducing the influence of high-variance components.
-Second, the all-band synthesis keeps the model compatible with ordinary forecast evaluation, so CRPS, QICE, MAE, and MSE are computed on the same predictive distribution used by competing probabilistic forecasters.
+Second, predictive aggregation keeps the model compatible with ordinary forecast evaluation, so CRPS, QICE, MAE, and MSE are computed on the same predictive distribution used by competing probabilistic forecasters.
 SpecVAE is therefore best viewed as a frequency-aware uncertainty layer for probabilistic forecasting, with current limitations in channel-shared time-invariant masks and diagonal variance aggregation discussed in Supplementary Material~\ref{appendix:limitations}.
 These choices keep the model lightweight for one-shot sampling, preserve reuse, and leave richer covariance modeling for future work.

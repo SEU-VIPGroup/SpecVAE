@@ -26,7 +26,7 @@ The design challenge is to learn these scales together with band-specific predic
 
 We instantiate this design in SpecVAE, a variational forecasting framework for frequency-aware uncertainty dynamics.
 Learnable soft masks first decompose the input into adaptive spectral bands.
-Each band is encoded into a dedicated latent space, refined through cross-band interaction, evolved by band-specific dynamics, and decoded into location and scale parameters.
+Each band is encoded into a dedicated latent space, refined through cross-band interaction, projected to the future horizon by band-specific linear maps, and decoded into location and scale parameters.
 All-band synthesis then forms the final predictive distribution, while a mask-weighted uncertainty profile $\sigma(f,t)$ retains the estimated allocation across frequencies.
 This connects component-level uncertainty modeling with standard probabilistic forecasting.
 

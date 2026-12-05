@@ -26,12 +26,12 @@ Paired with the CRPS and QICE results in the main text, the point-forecasting re
 \label{appendix:ablation_mechanism}
 
 Beyond the main benchmark, we include two additional analyses to examine which parts of SpecVAE contribute to the observed improvements.
-First, the ablation study removes or replaces the main architectural components: adaptive spectral masks, band-wise reconstruction supervision, cross-band latent attention, cross-band scale context, band-specific latent dynamics, and the multi-band design itself.
+First, the ablation study removes or replaces the main architectural components: adaptive spectral masks, band-wise reconstruction supervision, cross-band latent attention, cross-band scale context, band-specific latent projections, and the multi-band design itself.
 The variants separate the complete spectral uncertainty formulation from a generic increase in model capacity.
 The ablation results show that each tested component contributes to the final forecasting performance.
 Removing adaptive spectral masks increases the average CRPS and QICE, indicating that learnable frequency partitioning is preferable to weakened spectral grouping.
 Removing band-wise reconstruction leads to a larger degradation, which is consistent with explicit band-level supervision stabilizing the learned spectral representation.
-Disabling latent cross-band attention or sharing latent dynamics across bands also worsens all average metrics, showing that cross-frequency dependency modeling and band-specific temporal evolution are both useful.
+Disabling latent cross-band attention or sharing latent projections across bands also worsens all average metrics, showing that cross-frequency dependency modeling and band-specific temporal evolution are both useful.
 The largest degradation occurs when the scale cross-band context is removed, which points to the importance of cross-band information for estimating predictive uncertainty scales.
 Finally, collapsing the model into a single-band VAE gives the worst MAE and MSE and substantially degrades CRPS and QICE, showing that the gains come from the multi-band spectral uncertainty design rather than the VAE backbone alone.
 
@@ -45,7 +45,7 @@ The diagnostics add a mechanism check to CRPS and QICE: the main benchmark tests
 The ablation study is designed to separate the contribution of each SpecVAE component from the overall model.
 We evaluate all variants on the nine real-world datasets under the same data splits, input length, prediction length, optimizer, training budget, validation-based checkpoint selection, and sampling procedure as the main benchmark.
 All variants use the validation-selected main-benchmark configuration for each dataset, including the dataset-specific patch length and learning rate reported in Table~\ref{tab:specvae_best_configs}.
-The tested variants are: replacing adaptive masks with fixed equal-width frequency bands, removing band-wise reconstruction, removing latent cross-band attention, removing cross-band context from the scale head, sharing the latent dynamics across bands, and collapsing the model into a single-band VAE.
+The tested variants are: replacing adaptive masks with fixed equal-width frequency bands, removing band-wise reconstruction, removing latent cross-band attention, removing cross-band context from the scale head, sharing the latent projections across bands, and collapsing the model into a single-band VAE.
 Table~\ref{tab:ablation_protocol} reports the results.
 
 \input{tab/tab_ablation_protocol}
@@ -74,7 +74,7 @@ which measures how much cross-frequency information is injected into each band r
 Table~\ref{tab:mechanism_diagnostics} reports the diagnostics.
 The high RSA values show that SpecVAE assigns uncertainty to frequencies where residual energy concentrates.
 The learned gate has an average value of 0.231, indicating moderate but non-negligible cross-band coupling.
-The model therefore preserves band-specific latent dynamics while still exchanging information across frequency bands.
+The model therefore preserves band-specific latent projections while still exchanging information across frequency bands.
 
 \input{tab/tab_mechanism_diagnostics}
 
@@ -82,7 +82,7 @@ The model therefore preserves band-specific latent dynamics while still exchangi
 \label{appendix:lsg_vae_baseline}
 
 To test whether the gains of SpecVAE can be explained by the VAE backbone or by a generic heteroscedastic location-scale decoder, we add a direct time-domain control based on LSG-VAE/VolDy-VAE.
-The baseline keeps a strong variational forecaster with time-varying location and scale outputs, but removes the components that make SpecVAE frequency-aware: adaptive spectral masks, band-specific latent dynamics, cross-band latent and scale coupling, and retained frequency-resolved uncertainty scales.
+The baseline keeps a strong variational forecaster with time-varying location and scale outputs, but removes the components that make SpecVAE frequency-aware: adaptive spectral masks, band-specific latent projections, cross-band latent and scale coupling, and retained frequency-resolved uncertainty scales.
 It is evaluated under the same data protocol as SpecVAE on four representative datasets, using the same input and prediction lengths, validation-based checkpoint selection, and probabilistic evaluation pipeline.
 
 \input{tab/tab_lsg_vae_direct_baseline}
