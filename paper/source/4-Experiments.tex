@@ -8,7 +8,7 @@ We evaluate forecasting quality, the contribution of the spectral components, an
 \subsection{Real-World Benchmark Evaluation}
 \label{sec:setting_I}
 
-\paragraph{Datasets and settings.}
+\paragraph{Datasets and settings}
 We use nine real-world benchmarks: ETTh1, ETTh2, ETTm1, ETTm2, Electricity (ECL), Exchange (EXG), ILI, Solar, and Traffic~\cite{Zhou2021Informer,Wu2021Autoformer}.
 Following the long-horizon probabilistic protocol of NsDiff~\cite{Ye2025NsDiff}, input length is 168 and prediction length is 192, except for ILI where the prediction length is 36.
 SpecVAE uses three adaptive bands, Adam optimization with weight decay $10^{-5}$, and KL weight $\beta=10^{-3}$.
@@ -16,7 +16,7 @@ Configurations are run with seeds $\{1,2,3\}$ for 10 epochs, selecting checkpoin
 Dataset-specific patch lengths and learning rates are selected on the validation split (Supplementary Material~\ref{appendix:training_details}).
 We generate 100 predictive samples for test evaluation.
 
-\paragraph{Baselines and metrics.}
+\paragraph{Baselines and metrics}
 We compare with TimeGrad~\cite{Rasul2021TimeGrad}, CSDI~\cite{Tashiro2021CSDI}, TimeDiff~\cite{shen2023non}, DiffusionTS~\cite{yuan2024diffusionts}, TMDM~\cite{li2024transformer}, NsDiff~\cite{Ye2025NsDiff}, PPM~\cite{Li2026PPM}, and K$^2$VAE~\cite{Wu2025K2VAE}.
 Publicly reported baseline entries are used where available under the same benchmark protocol, without additional rerunning or retuning.
 A direct time-domain heteroscedastic VAE control~\cite{Wang2026VolDyVAE} is reported in Supplementary Material~\ref{appendix:lsg_vae_baseline}.
@@ -24,7 +24,7 @@ CRPS~\cite{Hersbach2000CRPS} and QICE assess the synthesized predictive distribu
 Lower is better for all four metrics, and QICE is expressed in percentage points.
 Formal definitions are in Supplementary Material~\ref{appendix:metrics}.
 
-\paragraph{Results.}
+\paragraph{Results}
 Table~\ref{tab:main_results} shows that SpecVAE achieves the lowest CRPS and QICE on all nine datasets.
 Average CRPS is reduced by 21.7\% relative to NsDiff and 21.8\% relative to PPM.
 These gains span ETT, energy, exchange-rate, epidemiological, solar, and traffic data.
@@ -51,7 +51,7 @@ Full MAE/MSE results and the replacement protocols are in Supplementary Material
 
 \input{tab/tab_synthetic_main}
 
-\paragraph{Controlled localization.}
+\paragraph{Controlled localization}
 On band-limited synthetic data, we test whether the retained uncertainty profile localizes a known noise band.
 Peak Frequency Error (PFE) measures the displacement of its dominant peak from the known target, while Spectral Profile MSE (SP-MSE) measures profile mismatch.
 Table~\ref{tab:synthetic_main} shows that SpecVAE reduces PFE from 0.2604 for NsDiff to 0.0052 and SP-MSE from 15615.84 to 1166.37.
@@ -72,7 +72,7 @@ Generation details and the full visualization are in Supplementary Material~\ref
     \label{fig:showcase_etth1_main}
 \end{figure*}
 
-\paragraph{Real-checkpoint alignment.}
+\paragraph{Real-checkpoint alignment}
 Figure~\ref{fig:real_spectral_main} compares the retained uncertainty profile with empirical residual spectral energy on Solar.
 Their Spearman correlation is 0.986, and both concentrate in the low-frequency non-DC region.
 Together with the high-frequency synthetic case, this shows data-dependent allocation rather than a fixed preference for higher frequencies.
@@ -81,7 +81,7 @@ Additional checkpoint diagnostics are in Supplementary Material~\ref{appendix:me
 
 \input{tab/tab_checkpoint_main}
 
-\paragraph{Across-dataset diagnostics.}
+\paragraph{Across-dataset diagnostics}
 Table~\ref{tab:checkpoint_main} extends the checkpoint analysis to ETTm2, ECL, Solar, and Traffic.
 For each checkpoint, we average the retained uncertainty profile over forecast times and channels and compare it with the empirical residual power spectrum.
 Residual-spectrum alignment (RSA) is the Spearman correlation between these profiles across frequencies.

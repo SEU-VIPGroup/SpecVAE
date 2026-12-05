@@ -115,7 +115,7 @@ Each projection $\mathrm{Proj}^{(b)}$ is an independent linear layer, enabling e
 
 For each frequency band $b$, a dual-head decoder produces band-specific location and scale parameters.
 
-\paragraph{Band-wise Location Head.}
+\paragraph{Band-wise Location Head}
 The location head predicts the central tendency for each band:
 \begin{equation}
     \boldsymbol{\mu}^{(b)} = \mathrm{MLP}_\mu^{(b)}(\mathbf{Z}^{(b)}),
@@ -125,7 +125,7 @@ The decoder operates in the time domain, so the predicted future contribution is
 Frequency locality is instead maintained by the masked STFT inputs, band-specific latent paths, and the band-wise historical reconstruction loss, which anchors each decoder to the corresponding learned passband.
 Accordingly, the retained uncertainty spectrum below should be interpreted as a mask-weighted attribution of decoded band scales to frequencies, not as an explicit full spectral likelihood over future Fourier coefficients.
 
-\paragraph{Band-wise Scale Head with Cross-Band Volatility Dynamics.}
+\paragraph{Band-wise Scale Head with Cross-Band Volatility Dynamics}
 Rather than predicting $\sigma_t^{(b)}$ independently at each step, we model the temporal coherence of volatility within each band using a lightweight recurrent scale head.
 The scale head first estimates provisional band-wise scales, then concatenates the other bands' provisional scales as cross-band context for a second recurrent pass:
 \begin{align}
@@ -142,7 +142,7 @@ The scale head first estimates provisional band-wise scales, then concatenates t
 \end{align}
 where $\mathrm{GRU}^{(b)}_{\mathrm{vol}}$ maintains a band-specific volatility state, the concatenated cross-band scale context allows uncertainty in one frequency band to inform the scale estimate of another, and $\xi = 10^{-6}$ ensures numerical stability.
 
-\paragraph{All-Band Spectral Synthesis and Uncertainty Aggregation.}
+\paragraph{All-Band Spectral Synthesis and Uncertainty Aggregation}
 The final prediction is obtained by aggregating the decoded contribution from every adaptive band.
 Let $\mathcal{B}=\{1,\ldots,B\}$ denote the full set of learned spectral bands.
 The predictive distribution is synthesized as
