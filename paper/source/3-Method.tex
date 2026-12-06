@@ -40,17 +40,18 @@ As depicted in Figure~\ref{fig:architecture}, SpecVAE consists of four modules: 
 \subsubsection{Learnable Spectral Decomposition}
 \label{subsec:spectral_decomp}
 
-Rather than relying on fixed low-, mid-, and high-frequency cutoffs, we employ a learnable spectral decomposition that adapts to the data's characteristic frequency structure.
-We first apply Reversible Instance Normalization (RevIN)~\cite{Kim2022RevIN} to mitigate non-stationarity.
+Frequency-dependent uncertainty requires components whose passbands reflect the data.
+We learn soft spectral masks to separate these components while preserving additive reconstruction.
+To mitigate changes in level and scale, we first apply Reversible Instance Normalization (RevIN)~\cite{Kim2022RevIN}.
 The normalized input $\tilde{\boldsymbol{\mathcal{X}}} \in \mathbb{R}^{L \times C}$ is then decomposed into $B$ adaptive spectral bands.
 
-Specifically, we apply the Short-Time Fourier Transform (STFT) with a constrained learnable analysis/synthesis window to obtain a time-frequency representation~\cite{GriffinLim1984STFT}:
+To retain local temporal variation during frequency separation, we apply the Short-Time Fourier Transform (STFT) with a constrained learnable analysis/synthesis window~\cite{GriffinLim1984STFT}:
 \begin{equation}
     \mathbf{S}_c(f, \tau) = \mathrm{STFT}(\tilde{\boldsymbol{\mathcal{X}}}_{:,c}; \mathbf{w}_\theta),
 \end{equation}
 where $\mathbf{w}_\theta$ is a parameterized window function and $c$ indexes variables.
 The window is initialized from a Hann window, parameterized as $\mathbf{w}_\theta[n]=\mathrm{Softplus}(\mathbf{u}_\theta[n])+\epsilon_w$, and shared by STFT and iSTFT; this satisfies the nonzero overlap-add (NOLA) condition for normalized iSTFT rather than assuming unconstrained COLA compatibility.
-We then learn a set of soft spectral masks $\{\mathbf{M}^{(b)}\}_{b=1}^{B}$ over the STFT frequency bins:
+To obtain an additive partition, we normalize learnable frequency-bin logits into soft spectral masks $\{\mathbf{M}^{(b)}\}_{b=1}^{B}$:
 \begin{gather}
     \mathbf{M}^{(b)}(f) =
     \frac{\exp(a^{(b)}_\theta(f)/\rho)}
@@ -77,7 +78,8 @@ Temporal variation is represented by the STFT coefficients, band-specific latent
 
 \subsubsection{Band-wise Variational Encoding}
 
-Each frequency band $b$ is encoded into a dedicated latent space, allowing the latent representations to capture band-specific dynamics without forcing all bands through one shared state.
+Band-specific uncertainty calls for a stochastic representation of each component.
+We therefore encode each band in a dedicated latent space, preserving its spectral specificity.
 
 For each band, we first segment $\tilde{\boldsymbol{\mathcal{X}}}^{(b)}$ into $N$ non-overlapping patches $\boldsymbol{\mathcal{P}}^{(b)} \in \mathbb{R}^{N \times P \times C}$, where $P$ is the patch length.
 A band-specific encoder $E_\phi^{(b)}$ maps these patches to a stochastic latent representation:
@@ -87,24 +89,24 @@ A band-specific encoder $E_\phi^{(b)}$ maps these patches to a stochastic latent
 where $(\boldsymbol{\mu}_z^{(b)}, \boldsymbol{\sigma}_z^{(b)}) = E_\phi^{(b)}(\boldsymbol{\mathcal{P}}^{(b)})$.
 Sampling is performed via the reparameterization trick~\cite{Kingma2014VAE}: $\mathbf{Z}^{(b)}_{past} = \boldsymbol{\mu}_z^{(b)} + \boldsymbol{\epsilon} \odot \boldsymbol{\sigma}_z^{(b)}$, $\boldsymbol{\epsilon} \sim \mathcal{N}(0, \mathbf{I})$.
 
-To share information while preserving band specificity, we introduce a lightweight cross-band attention mechanism:
+Separate encoders preserve band specificity but do not exchange information.
+Gated cross-band attention supplies this context while retaining each band's latent state:
 \begin{equation}
     \hat{\mathbf{Z}}^{(b)}_{past} = \mathbf{Z}^{(b)}_{past} + \alpha \cdot \mathrm{CrossAttn}(\mathbf{Z}^{(b)}_{past}, \{\mathbf{Z}^{(b')}_{past}\}_{b' \neq b}),
 \end{equation}
 where $\alpha$ is a scalar learnable gate controlling the degree of cross-frequency interaction.
 In all experiments, $\alpha$ is initialized to $0.1$ and optimized end-to-end with the rest of the model parameters.
-This mechanism models uncertainty propagation across frequencies, for example when high-frequency volatility affects low-frequency trend estimation.
 
 
 \subsubsection{Band-wise Latent Projection}
 
-For each frequency band, we map the past latent representations to the future horizon via a band-specific linear projection:
+The historical latents must be mapped to the forecasting horizon while allowing different bands to learn different temporal mappings.
+We use a separate linear projection for each band:
 \begin{equation}
     \mathbf{Z}^{(b)}_{future} = \mathrm{Proj}^{(b)}(\mathrm{Flatten}(\hat{\mathbf{Z}}^{(b)}_{past})) \in \mathbb{R}^{M \times D},
 \end{equation}
 where $M$ is the number of future patches.
 Each projection $\mathrm{Proj}^{(b)}$ is an independent linear layer that maps the flattened past latent states to $M$ future patch states of dimension $D$.
-Separate projection parameters let each band learn a distinct mapping from its historical representation to the forecasting horizon.
 Each future patch can use the full historical latent window through $\hat{\mathbf{Z}}^{(b)}_{past}$, which already incorporates cross-band context.
 The projection produces all future latent states in a single pass.
 
@@ -112,10 +114,12 @@ The projection produces all future latent states in a single pass.
 \subsubsection{Band-wise Location-Scale Decoding}
 \label{subsec:spectral_decoder}
 
-For each frequency band $b$, a dual-head decoder produces band-specific location and scale parameters.
+Each band's latent state must specify both its expected contribution and its time-varying uncertainty.
+A dual-head decoder produces the corresponding location and scale parameters.
 
 \paragraph{Location Head}
-The location head predicts the central tendency for each band:
+The location path estimates each band's expected signal contribution.
+A band-specific MLP maps the latent state to this location:
 \begin{equation}
     \boldsymbol{\mu}^{(b)} = \mathrm{MLP}_\mu^{(b)}(\mathbf{Z}^{(b)}),
 \end{equation}
@@ -125,7 +129,8 @@ Frequency locality is instead maintained by the masked STFT inputs, band-specifi
 Accordingly, the retained uncertainty spectrum below should be interpreted as a mask-weighted attribution of decoded band scales to frequencies, not as an explicit full spectral likelihood over future Fourier coefficients.
 
 \paragraph{Scale Head with Cross-Band Context}
-Rather than predicting $\sigma_t^{(b)}$ independently at each step, we model the temporal coherence of volatility within each band using a lightweight recurrent scale head.
+Volatility can persist over time and be coupled across frequency bands.
+The scale path therefore combines band-specific recurrent states with provisional scales from the other bands.
 The scale head first estimates provisional band-wise scales, then concatenates the other bands' provisional scales as cross-band context for a second recurrent pass:
 \begin{align}
     \tilde{\mathbf{h}}^{(b)}_t
@@ -139,10 +144,11 @@ The scale head first estimates provisional band-wise scales, then concatenates t
     \right), \\
     \boldsymbol{\sigma}^{(b)}_t &= \mathrm{Softplus}(\mathrm{Linear}^{(b)}(\mathbf{h}^{(b)}_t)) + \xi,
 \end{align}
-where $\mathrm{GRU}^{(b)}_{\mathrm{vol}}$ maintains a band-specific volatility state, the concatenated cross-band scale context allows uncertainty in one frequency band to inform the scale estimate of another, and $\xi = 10^{-6}$ ensures numerical stability.
+where $\mathrm{GRU}^{(b)}_{\mathrm{vol}}$ maintains a band-specific volatility state and $\xi = 10^{-6}$ ensures numerical stability.
 
 \paragraph{Predictive Aggregation}
-The final prediction is obtained by aggregating the decoded contribution from every adaptive band.
+The forecasting target combines all frequency components.
+We aggregate band-wise locations and scales into one time-domain predictive distribution.
 Let $\mathcal{B}=\{1,\ldots,B\}$ denote the full set of learned spectral bands.
 The predictive mean and variance are aggregated as
 \begin{align}
@@ -152,7 +158,7 @@ The predictive mean and variance are aggregated as
 \end{align}
 We use a diagonal approximation to aggregate band variances.
 The covariance decomposition and conditions for exact aggregation are provided in Supplementary Material~\ref{appendix:variance_aggregation}.
-In addition to the time-domain predictive scale, the model preserves a frequency-resolved uncertainty representation over all bands:
+To inspect how predicted uncertainty is allocated across frequencies, we retain a mask-weighted profile alongside the aggregate predictive scale:
 \begin{equation}
     \boldsymbol{\sigma}^2(f, t) \triangleq \sum_{b=1}^{B} \mathbf{M}^{(b)}(f)\boldsymbol{\sigma}^{(b)2}_t,
 \end{equation}
@@ -164,7 +170,8 @@ Supplementary Material~\ref{appendix:synthetic_frequency_localization} uses this
 \subsection{Training Objective}
 \label{subsec:objective}
 
-We train SpecVAE with band-wise reconstruction loss, aggregated future prediction loss, and KL regularization of the latent posterior.
+Band-wise scales need supervision within each component, while forecasting must fit the observed future series.
+We combine band-wise reconstruction loss, aggregated future prediction loss, and KL regularization of the latent posterior.
 For reconstruction, each decoder is supervised by its own masked historical band, $\tilde{\boldsymbol{\mathcal{X}}}^{(b)}$.
 For forecasting, all decoded contributions are combined before comparison with the observed future sequence $\boldsymbol{\mathcal{Y}}$.
 The KL term regularizes each band's variational posterior toward a standard Gaussian prior, with $\beta$ controlling its weight.
@@ -176,7 +183,8 @@ The total loss $\mathcal{L}$ is:
     &\quad + \beta \sum_{b=1}^{B} D_{KL}(q_\phi(\mathbf{Z}^{(b)}_{past} | \boldsymbol{\mathcal{P}}^{(b)}) \| \mathcal{N}(0, \mathbf{I})).
 \end{align}
 
-Each band-specific reconstruction loss is computed using the heteroscedastic Gaussian NLL. For band $b$ and a generic target sequence $\mathbf{u}^{(b)}$ of length $T$:
+To train each location together with its local uncertainty, reconstruction uses heteroscedastic Gaussian NLL.
+For band $b$ and a target sequence $\mathbf{u}^{(b)}$ of length $T$:
 \begin{equation}
     \mathcal{L}^{(b)}_{\mathrm{NLL}}(\mathbf{u}^{(b)}) = \frac{1}{TC} \sum_{t,c} \left( \log \boldsymbol{\sigma}^{(b)}_{t,c} + \frac{(\mathbf{u}^{(b)}_{t,c} - \boldsymbol{\mu}^{(b)}_{t,c})^2}{2\boldsymbol{\sigma}^{(b)2}_{t,c}} \right).
     \label{eq:band_nll}
