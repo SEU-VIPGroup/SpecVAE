@@ -18,3 +18,12 @@ The method figure is supplied as `figs/SpecVAE_method_vector.pdf`, with editable
 cd figs
 pdflatex -interaction=nonstopmode -halt-on-error SpecVAE_method_vector.tex
 ```
+
+Figure 1 uses the same blue/orange/green band colors as the method diagram. Its deterministic schematic curves can be redrawn with NumPy, Matplotlib, and LaTeX:
+
+```bash
+python -m pip install numpy matplotlib
+python figs/plot_spectral_motivation.py
+```
+
+The script exports `spectral_motivation.pdf`, `.svg`, and `.png` beside itself; the curves are illustrative, not experimental measurements.
