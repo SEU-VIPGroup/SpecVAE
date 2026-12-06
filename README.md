@@ -8,7 +8,7 @@ School of Computer Science and Engineering, Southeast University; Department of 
 
 ## Paper and supplementary material
 
-[Read the camera-ready paper](paper/SpecVAE_AAAI2027.pdf) ([LaTeX source](paper/source)). The paper has 7 content pages and 8 pages including acknowledgments and references. Its experiments report the main comparison, component ablations, synthetic frequency localization, real-checkpoint spectral alignment, qualitative ETTh1 prediction intervals, and efficiency.
+[Read the camera-ready paper](paper/SpecVAE_AAAI2027.pdf) ([LaTeX source](paper/source)). The paper has 7 content pages and 9 pages including acknowledgments and references. Its experiments report the main comparison, component ablations, synthetic frequency localization, real-checkpoint spectral alignment, qualitative ETTh1 prediction intervals, and efficiency.
 
 The method diagram is available as a [vector PDF](paper/source/figs/SpecVAE_method_vector.pdf) with [editable TikZ source](paper/source/figs/SpecVAE_method_vector.tex). The introductory uncertainty illustration uses the same palette and has a [reproducible plotting script](paper/source/figs/plot_spectral_motivation.py).
 

@@ -8,10 +8,12 @@ NsDiff~\cite{Ye2025NsDiff} introduces conditional location-scale endpoints and a
 Among variational forecasters, K$^2$VAE~\cite{Wu2025K2VAE} couples Koopman latent dynamics with Kalman-based uncertainty refinement.
 
 Signal decomposition provides a complementary design axis to uncertainty parameterization.
-Autoformer and FEDformer combine component decomposition with temporal or spectral processing~\cite{Wu2021Autoformer,zhou2022fedformer}, while FITS and FreTS learn predictive transformations in the frequency domain~\cite{Xu2023FITS,yi2024frequency}.
-FreDN~\cite{An2026FreDN} is particularly relevant because its learnable sigmoid masks split embedded Fourier coefficients into complementary trend and seasonal components.
-It trains point forecasts using a frequency-domain absolute-error objective.
-SpecVAE uses soft multi-band masks on STFT coefficients to organize a probabilistic forecast, making the decomposition serve band-wise uncertainty modeling.
+DLinear combines decomposition with linear forecasting~\cite{Zeng2023DLinear}; Autoformer and FEDformer combine it with temporal or spectral processing~\cite{Wu2021Autoformer,zhou2022fedformer}.
+FITS and FreTS learn predictive transformations in the frequency domain~\cite{Xu2023FITS,yi2024frequency}.
+FilterTS~\cite{Wang2025FilterTS} combines static global and dynamic cross-variable filters to extract stable and shared spectral components.
+DTAF~\cite{Lu2026DTAF} addresses non-stationarity through temporal stabilization and frequency differencing.
+FreDN~\cite{An2026FreDN} learns complementary sigmoid masks over embedded Fourier coefficients to separate trend and seasonal components, training point forecasts with frequency-domain absolute error.
+SpecVAE uses soft multi-band STFT masks for band-wise probabilistic modeling.
 
 Frequency decomposition also supports probabilistic residual modeling.
 FALDA~\cite{Wang2025FALDA} uses amplitude-ranked Fourier coefficients to separate non-stationary, stationary, and noise components.
