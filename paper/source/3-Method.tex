@@ -40,8 +40,8 @@ As depicted in Figure~\ref{fig:architecture}, SpecVAE consists of four modules: 
 \subsubsection{Learnable Spectral Decomposition}
 \label{subsec:spectral_decomp}
 
-Frequency-dependent uncertainty requires components whose passbands reflect the data.
-We learn soft spectral masks to separate these components while preserving additive reconstruction.
+Fixed frequency cutoffs can split structures that extend across neighboring bins.
+We learn soft spectral masks so the passbands adapt to the data while preserving additive reconstruction.
 To mitigate changes in level and scale, we first apply Reversible Instance Normalization (RevIN)~\cite{Kim2022RevIN}.
 The normalized input $\tilde{\boldsymbol{\mathcal{X}}} \in \mathbb{R}^{L \times C}$ is then decomposed into $B$ adaptive spectral bands.
 
@@ -78,8 +78,9 @@ Temporal variation is represented by the STFT coefficients, band-specific latent
 
 \subsubsection{Band-wise Variational Encoding}
 
-Band-specific uncertainty calls for a stochastic representation of each component.
-We therefore encode each band in a dedicated latent space, preserving its spectral specificity.
+To generate alternative trajectories consistent with each band's history, we place a variational distribution over its latent states.
+Sampling this distribution allows variation between decoded trajectories, while the decoder scale specifies observation variability conditional on a latent realization.
+Band-specific posteriors keep these alternatives tied to their source components.
 
 For each band, we first segment $\tilde{\boldsymbol{\mathcal{X}}}^{(b)}$ into $N$ non-overlapping patches $\boldsymbol{\mathcal{P}}^{(b)} \in \mathbb{R}^{N \times P \times C}$, where $P$ is the patch length.
 A band-specific encoder $E_\phi^{(b)}$ maps these patches to a stochastic latent representation:
@@ -89,8 +90,8 @@ A band-specific encoder $E_\phi^{(b)}$ maps these patches to a stochastic latent
 where $(\boldsymbol{\mu}_z^{(b)}, \boldsymbol{\sigma}_z^{(b)}) = E_\phi^{(b)}(\boldsymbol{\mathcal{P}}^{(b)})$.
 Sampling is performed via the reparameterization trick~\cite{Kingma2014VAE}: $\mathbf{Z}^{(b)}_{past} = \boldsymbol{\mu}_z^{(b)} + \boldsymbol{\epsilon} \odot \boldsymbol{\sigma}_z^{(b)}$, $\boldsymbol{\epsilon} \sim \mathcal{N}(0, \mathbf{I})$.
 
-Separate encoders preserve band specificity but do not exchange information.
-Gated cross-band attention supplies this context while retaining each band's latent state:
+Band trajectories can share temporal structure across frequencies.
+Gated cross-band attention exchanges latent features before projection, giving each band access to the other bands' representations while retaining its own state:
 \begin{equation}
     \hat{\mathbf{Z}}^{(b)}_{past} = \mathbf{Z}^{(b)}_{past} + \alpha \cdot \mathrm{CrossAttn}(\mathbf{Z}^{(b)}_{past}, \{\mathbf{Z}^{(b')}_{past}\}_{b' \neq b}),
 \end{equation}
@@ -100,8 +101,8 @@ In all experiments, $\alpha$ is initialized to $0.1$ and optimized end-to-end wi
 
 \subsubsection{Band-wise Latent Projection}
 
-The historical latents must be mapped to the forecasting horizon while allowing different bands to learn different temporal mappings.
-We use a separate linear projection for each band:
+Bands can exhibit distinct temporal patterns over the forecasting horizon.
+Separate linear projections map their historical latent states to future patch states:
 \begin{equation}
     \mathbf{Z}^{(b)}_{future} = \mathrm{Proj}^{(b)}(\mathrm{Flatten}(\hat{\mathbf{Z}}^{(b)}_{past})) \in \mathbb{R}^{M \times D},
 \end{equation}
@@ -114,24 +115,20 @@ The projection produces all future latent states in a single pass.
 \subsubsection{Band-wise Location-Scale Decoding}
 \label{subsec:spectral_decoder}
 
-Each band's latent state must specify both its expected contribution and its time-varying uncertainty.
-A dual-head decoder produces the corresponding location and scale parameters.
+Reconstruction and forecasting both need a signal estimate and its conditional observation scale.
+The same dual-head decoder reconstructs each historical band from $\hat{\mathbf{Z}}^{(b)}_{past}$ and predicts its future contribution from $\mathbf{Z}^{(b)}_{future}$.
 
 \paragraph{Location Head}
-The location path estimates each band's expected signal contribution.
-A band-specific MLP maps the latent state to this location:
+A band-specific MLP estimates the expected signal contribution:
 \begin{equation}
     \boldsymbol{\mu}^{(b)} = \mathrm{MLP}_\mu^{(b)}(\mathbf{Z}^{(b)}),
 \end{equation}
 where $\mathbf{Z}^{(b)}$ refers to either past or future latent states.
-The decoder operates in the time domain, so the predicted future contribution is not constrained to have exact hard spectral support after decoding.
-Frequency locality is instead maintained by the masked STFT inputs, band-specific latent paths, and the band-wise historical reconstruction loss, which anchors each decoder to the corresponding learned passband.
-Accordingly, the retained uncertainty spectrum below should be interpreted as a mask-weighted attribution of decoded band scales to frequencies, not as an explicit full spectral likelihood over future Fourier coefficients.
 
 \paragraph{Scale Head with Cross-Band Context}
-Volatility can persist over time and be coupled across frequency bands.
-The scale path therefore combines band-specific recurrent states with provisional scales from the other bands.
-The scale head first estimates provisional band-wise scales, then concatenates the other bands' provisional scales as cross-band context for a second recurrent pass:
+Volatility can persist over time and co-vary across bands.
+Recurrent scale heads capture this persistence and exchange provisional scales as volatility context, complementing the latent attention's exchange of features.
+Each head first estimates provisional scales, then concatenates the other bands' estimates as context for a second recurrent pass:
 \begin{align}
     \tilde{\mathbf{h}}^{(b)}_t
     &= \mathrm{GRU}^{(b)}_{\mathrm{vol}}\!\left(\tilde{\mathbf{h}}^{(b)}_{t-1}, \mathbf{Z}^{(b)}_t\right), \\
@@ -162,20 +159,21 @@ To inspect how predicted uncertainty is allocated across frequencies, we retain 
 \begin{equation}
     \boldsymbol{\sigma}^2(f, t) \triangleq \sum_{b=1}^{B} \mathbf{M}^{(b)}(f)\boldsymbol{\sigma}^{(b)2}_t,
 \end{equation}
-which is available for spectral analysis and residual-spectrum diagnostics while the standard predictive distribution uses the all-band aggregated variance.
-Because this map reuses the learned decomposition masks, we use it as a mask-weighted frequency-attribution diagnostic grounded by the band-wise reconstruction channel.
+which attributes decoded band scales to the learned frequency coordinates.
+The decoders operate in the time domain, so their future contributions need not have hard spectral support.
+Frequency locality is anchored by masked STFT inputs, band-specific latent paths, and historical band-wise reconstruction.
+This profile is therefore a mask-weighted diagnostic, not a full spectral likelihood over future Fourier coefficients.
 Supplementary Material~\ref{appendix:synthetic_frequency_localization} uses this representation in a controlled synthetic setting where the target uncertainty frequency is known.
 
 
 \subsection{Training Objective}
 \label{subsec:objective}
 
-Band-wise scales need supervision within each component, while forecasting must fit the observed future series.
-We combine band-wise reconstruction loss, aggregated future prediction loss, and KL regularization of the latent posterior.
-For reconstruction, each decoder is supervised by its own masked historical band, $\tilde{\boldsymbol{\mathcal{X}}}^{(b)}$.
-For forecasting, all decoded contributions are combined before comparison with the observed future sequence $\boldsymbol{\mathcal{Y}}$.
+The aggregated future likelihood supervises the combined forecast.
+Band-wise historical reconstruction provides a matched target for each path, anchoring the allocation of uncertainty across bands.
+We combine these losses with latent KL regularization, using $\tilde{\boldsymbol{\mathcal{X}}}^{(b)}$ as the reconstruction target and the observed $\boldsymbol{\mathcal{Y}}$ as the forecasting target.
 The KL term regularizes each band's variational posterior toward a standard Gaussian prior, with $\beta$ controlling its weight.
-This objective requires no target decomposition of the unobserved future bands.
+No future band targets are needed.
 The total loss $\mathcal{L}$ is:
 \begin{align}
     \mathcal{L} &= \sum_{b=1}^{B} \underbrace{\mathcal{L}^{(b)}_{rec}}_{\text{Band-$b$ recon.}}
