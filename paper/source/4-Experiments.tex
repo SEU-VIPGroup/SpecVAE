@@ -89,9 +89,13 @@ The reported full-grid RSA ranges from 0.790 on ECL to 0.988 on Solar, with an a
 The Solar value differs slightly from Figure~\ref{fig:real_spectral_main}, which excludes the DC bin before computing its non-DC alignment.
 This comparison distinguishes agreement over the complete spectral profile from agreement among oscillatory components.
 
+RSA and QICE assess different properties: RSA measures spectral agreement with residual energy, whereas QICE measures calibration of the aggregated predictive distribution.
+ECL has the weakest spectral alignment among these checkpoints, while ETTm2 and Solar show close agreement.
+The average RSA therefore summarizes the frequency-profile diagnostic alongside the distributional scores, rather than replacing the calibration evaluation.
+
 The learned latent cross-band gates range from 0.200 to 0.292, compared with their initialization at 0.1.
 The checkpoints therefore retain nonzero cross-band exchange alongside their band-specific paths.
-Together with the component ablations, these results connect the model's predictive gains with an inspectable spectral representation and learned interactions between bands.
+Together with the component ablations, these results connect the model's predictive gains with an inspectable spectral representation.
 
 \subsection{Qualitative Prediction Intervals}
 \label{sec:qualitative_visualization}

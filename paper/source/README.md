@@ -11,3 +11,10 @@ The main paper ends its content on page 7; the complete PDF has 8 pages includin
 The main experiments include the nine-dataset comparison, component ablations, controlled frequency localization, real-checkpoint spectral alignment, cross-dataset checkpoint diagnostics, qualitative ETTh1 prediction intervals, and inference efficiency. Full auxiliary results and additional qualitative windows remain in the supplementary PDF.
 
 `SpecVAE_AAAI2027_Appendix_labels.aux` is an intentional build dependency containing the supplementary labels imported through `xr`. It is supplied so supplementary references resolve without first building the separate appendix document.
+
+The method figure is supplied as `figs/SpecVAE_method_vector.pdf`, with editable TikZ source in `figs/SpecVAE_method_vector.tex`. Its caption is shared with the paper through `figs/SpecVAE_method_vector_caption.tex`. To regenerate the vector PDF with the manuscript-compatible LaTeX mathematics:
+
+```bash
+cd figs
+pdflatex -interaction=nonstopmode -halt-on-error SpecVAE_method_vector.tex
+```

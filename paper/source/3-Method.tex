@@ -4,8 +4,8 @@
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\linewidth]{figs/Method.pdf}
-    \caption{Overview of the SpecVAE Framework. The input series is normalized and decomposed into adaptive spectral bands by learnable soft masks over STFT coefficients. Each band is encoded into an independent latent space, refined by gated cross-band attention, projected to the future horizon by band-specific linear maps, and decoded by dual location and scale heads that predict $\mu^{(b)}$ and $\sigma^{(b)}$. Predictive aggregation combines the outputs of all adaptive bands into the final predictive distribution under a diagonal band-covariance approximation while retaining the band-wise scales for frequency-resolved uncertainty analysis.}
+    \includegraphics[width=\linewidth]{figs/SpecVAE_method_vector.pdf}
+    \input{figs/SpecVAE_method_vector_caption}
     \label{fig:architecture}
 \end{figure*}
 
@@ -68,13 +68,11 @@ and each band's time-domain signal is reconstructed via the inverse STFT:
 \end{equation}
 The partition-of-unity constraint gives $\sum_b \mathbf{S}^{(b)}_c(f,\tau)=\mathbf{S}_c(f,\tau)$; linear normalized iSTFT then yields additive band signals such that $\tilde{\boldsymbol{\mathcal{X}}} \approx \sum_{b} \tilde{\boldsymbol{\mathcal{X}}}^{(b)}$ up to numerical and boundary effects.
 
-In practice, we use $B=3$ adaptive bands for a compact decomposition, though the framework generalizes to arbitrary band counts.
-The mask logits are initialized from coarse low-, mid-, and high-frequency templates and updated end-to-end, allowing the effective passbands to adapt at the dataset level.
-In the current implementation, the masks are shared across variables and applied independently to each channel's STFT coefficients.
-This parameter-efficient choice uses a common spectral partition while leaving channel-specific amplitudes, phases, latent states, and output scales to capture variable heterogeneity.
-The masks are frequency-dependent but time-invariant within a forecasting window: $\mathbf{M}^{(b)}(f)$ is shared across variables and STFT frames $\tau$.
-This design treats the masks as learnable global passbands, while temporal variation is captured by the STFT coefficients, the band-specific latent projections, and the time-varying scales $\boldsymbol{\sigma}^{(b)}_t$.
-This separation keeps the decomposition additive and identifiable: the masks define shared frequency coordinates, while channel- and time-specific behavior is expressed through the coefficients and downstream probabilistic dynamics.
+We use $B=3$ adaptive bands, with logits initialized from coarse low-, mid-, and high-frequency templates.
+End-to-end training adapts the passbands at the dataset level; the formulation also permits other band counts.
+The learned masks are shared across variables and STFT frames, defining dataset-level passbands rather than time-varying boundaries.
+Channel-specific amplitudes, phases, latent states, and output scales capture variable heterogeneity.
+Temporal variation is represented by the STFT coefficients, band-specific latent projections, and time-varying scales $\boldsymbol{\sigma}^{(b)}_t$.
 
 
 \subsubsection{Band-wise Variational Encoding}
@@ -196,7 +194,6 @@ The future prediction term uses the same Gaussian NLL on the aggregated output:
     \label{eq:future_nll}
 \end{equation}
 where $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$ are obtained by predictive aggregation in Eq.~\eqref{eq:variance_aggregation}.
-This keeps the training target faithful to the observed forecasting task while still forcing the latent representation and reconstruction channel to organize uncertainty by frequency.
-The distinction is important: the historical channel supervises every decomposed band, while the future channel evaluates the aggregated predictive distribution against the observed future target.
+Band-wise historical supervision anchors the decomposition, while the aggregated future likelihood trains the predictive distribution evaluated at test time.
 
 The reconstruction-gradient analysis and idealized spectral weighting derivation are provided in Supplementary Material~\ref{appendix:spectral_weighting}.
