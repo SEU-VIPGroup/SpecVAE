@@ -26,13 +26,14 @@ Paired with the CRPS and QICE results in the main text, the point-forecasting re
 
 Beyond the main benchmark, we include two additional analyses to examine which parts of SpecVAE contribute to the observed improvements.
 First, the ablation study removes or replaces the main architectural components: adaptive spectral masks, band-wise reconstruction supervision, cross-band latent attention, cross-band scale context, band-specific latent projections, and the multi-band design itself.
-The variants separate the complete spectral uncertainty formulation from a generic increase in model capacity.
-The ablation results show that each tested component contributes to the final forecasting performance.
-Removing adaptive spectral masks increases the average CRPS and QICE, indicating that learnable frequency partitioning is preferable to weakened spectral grouping.
-Removing band-wise reconstruction leads to a larger degradation, which is consistent with explicit band-level supervision stabilizing the learned spectral representation.
-Disabling latent cross-band attention or sharing latent projections across bands also worsens all average metrics, showing that cross-frequency dependency modeling and band-specific temporal evolution are both useful.
-The largest degradation occurs when the scale cross-band context is removed, which points to the importance of cross-band information for estimating predictive uncertainty scales.
-Finally, collapsing the model into a single-band VAE gives the worst MAE and MSE and substantially degrades CRPS and QICE, supporting the contribution of the multi-band spectral uncertainty design to both point and distributional accuracy.
+The variants examine how spectral separation and information exchange affect distributional and point-forecast quality.
+Replacing learned masks with fixed equal-width bands produces the smallest degradation among the tested variants, while retaining an advantage over the single-band VAE.
+This ordering suggests that separating frequency components already contributes to forecasting, with learned passbands providing an additional benefit.
+Removing band-wise reconstruction causes a larger degradation than fixing the masks, linking the usefulness of the band representation to supervision of its historical content.
+Latent attention and band-specific projections address complementary aspects of prediction: exchanging features across bands and mapping each band's temporal evolution to the forecast horizon.
+Disabling the former or sharing the latter worsens all four average metrics.
+Removing scale cross-band context gives the worst CRPS, QICE, and MAE, indicating that information from other bands benefits both scale estimation and the jointly learned predictive mean.
+The single-band VAE gives the worst MSE, further supporting the value of preserving multiple frequency components.
 
 Second, the mechanism analysis directly examines whether the learned uncertainty behaves as intended in the frequency domain.
 We measure the alignment between predicted spectral uncertainty and empirical residual spectral energy, together with the learned strength of latent cross-band coupling.
@@ -69,11 +70,12 @@ We also report the learned cross-band gate $\alpha$ in the latent update
     =
     \mathbf{z}^{(b)} + \alpha\,\mathrm{Attn}\left(\mathbf{z}^{(b)}, \{\mathbf{z}^{(j)}\}_{j\neq b}\right),
 \end{equation}
-which measures how much cross-frequency information is injected into each band representation.
+which scales the cross-band attention update relative to the retained band state.
 Table~\ref{tab:mechanism_diagnostics} reports the diagnostics.
 The high RSA values show that SpecVAE assigns uncertainty to frequencies where residual energy concentrates.
-The learned gate has an average value of 0.231, indicating moderate but non-negligible cross-band coupling.
-The model therefore combines band-specific latent projections with learned information exchange across frequency bands.
+The learned gate has an average value of 0.231, above its initialization at 0.1.
+Its nonzero value shows that the fitted models retain cross-band exchange; the size of the resulting update also depends on the attention output.
+The attention ablation provides the performance comparison for assessing the usefulness of that exchange.
 
 \input{tab/tab_mechanism_diagnostics}
 
@@ -86,19 +88,18 @@ It is evaluated under the same data protocol as SpecVAE on four representative d
 
 \input{tab/tab_lsg_vae_direct_baseline}
 
-The direct control is useful because it separates two sources of improvement: time-domain heteroscedastic likelihood modeling and explicit spectral uncertainty allocation.
-LSG-VAE/VolDy-VAE gives competitive CRPS and point-forecasting metrics on the reported datasets, showing that a temporal location-scale VAE is already a strong probabilistic backbone.
-Its calibration varies across datasets.
-ETTh1 has a relatively low QICE of 1.66 percentage points, but ETTh2, Exchange, and ILI increase to 4.37, 8.38, and 6.84 percentage points, respectively.
-The Exchange result is particularly informative: the CRPS is low, but the QICE is high, showing that a sharp aggregate predictive distribution can still distribute probability mass unevenly across quantile intervals.
-ILI shows a similar calibration stress case under abrupt epidemiological variation.
+The comparison examines whether a time-domain location-scale VAE reproduces the distributional gains of SpecVAE.
+LSG-VAE/VolDy-VAE gives competitive CRPS and point errors, but its QICE is higher than SpecVAE's on all four reported datasets.
+Exchange makes the distinction most apparent: the direct baseline achieves a lower CRPS of 0.1446, compared with 0.285 for SpecVAE, while its QICE rises to 8.38 from SpecVAE's 4.120.
+Thus, a better CRPS can coexist with less balanced empirical quantile-bin occupancy.
+The result motivates evaluating distributional scores and quantile calibration together.
 
-The pattern is consistent with the motivation for SpecVAE.
-CRPS averages location, spread, and tail behavior over the predictive distribution, so it can improve when the predictive mean and central mass are accurate.
-QICE instead measures whether realized observations are evenly allocated across quantile bins, making it more sensitive to misallocated uncertainty.
-A time-domain scale head can estimate average dispersion while still forcing trend, seasonal, and high-frequency components to share one uncertainty value at each prediction step.
-SpecVAE relaxes this restriction by assigning uncertainty through adaptive spectral bands before synthesizing the final predictive distribution.
-The direct-control results support the contribution of explicit frequency-aware uncertainty modeling to SpecVAE's calibration on these datasets.
+CRPS measures discrepancy between the predictive and observed cumulative distributions, combining the effects of location and spread.
+QICE measures how evenly observations occupy the predictive quantile bins.
+The two criteria therefore describe different aspects of forecast quality, and the Exchange comparison exhibits a trade-off between them.
+A time-domain scale head assigns one uncertainty value to each prediction step, combining contributions from trend, seasonal, and high-frequency components.
+SpecVAE estimates separate band-wise scales before aggregating them into the predictive distribution.
+Its lower QICE across these datasets, together with the component ablations, supports the usefulness of this frequency-aware design for calibration.
 
 \section{Spectral Uncertainty and Residual Energy on SolarEnergy}
 \label{appendix:real_spectral_uncertainty}

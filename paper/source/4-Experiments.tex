@@ -1,8 +1,8 @@
 \section{Experiments}
 \label{sec:experiments}
 
-The experiments test whether frequency-aware uncertainty modeling improves forecast accuracy and calibration, and whether the learned uncertainty allocation reflects the spectral structure of forecast errors.
-We evaluate forecasting quality, the contribution of the spectral components, and the frequency allocation of predictive uncertainty.
+The experiments test whether frequency-aware uncertainty modeling improves forecast accuracy and calibration.
+We examine the component contributions and whether the retained uncertainty profile reflects the spectral structure of forecast errors.
 
 \input{tab/tab1}
 
@@ -20,31 +20,36 @@ We generate 100 predictive samples for test evaluation.
 \paragraph{Baselines and metrics}
 We compare with TimeGrad~\cite{Rasul2021TimeGrad}, CSDI~\cite{Tashiro2021CSDI}, TimeDiff~\cite{shen2023non}, DiffusionTS~\cite{yuan2024diffusionts}, TMDM~\cite{li2024transformer}, NsDiff~\cite{Ye2025NsDiff}, PPM~\cite{Li2026PPM}, and K$^2$VAE~\cite{Wu2025K2VAE}.
 Publicly reported baseline entries are used where available under the same benchmark protocol, without additional rerunning or retuning.
-A direct time-domain heteroscedastic VAE control~\cite{Wang2026VolDyVAE} is reported in Supplementary Material~\ref{appendix:lsg_vae_baseline}.
 CRPS~\cite{Hersbach2000CRPS} and QICE assess the synthesized predictive distribution; MAE and MSE assess its mean.
 Lower is better for all four metrics, and QICE is expressed in percentage points.
 Formal definitions are in Supplementary Material~\ref{appendix:metrics}.
 
 \paragraph{Results}
-Table~\ref{tab:main_results} shows that SpecVAE achieves the lowest CRPS and QICE on all nine datasets.
+SpecVAE achieves the lowest CRPS and QICE among the baselines in Table~\ref{tab:main_results} on all nine datasets.
 Average CRPS is reduced by 21.7\% relative to NsDiff and 21.8\% relative to PPM.
-These gains span ETT, energy, exchange-rate, epidemiological, solar, and traffic data.
-The point-forecast results in Supplementary Material~\ref{appendix:point_forecast} show the lowest MAE and MSE on eight datasets, with average reductions of 17.6\% and 27.3\% over NsDiff.
-ECL is the exception, where NsDiff has slightly lower point errors.
-Thus, the distributional improvements accompany strong predictive means.
+The point-forecast results in Supplementary Material~\ref{appendix:point_forecast} show the lowest MAE and MSE on eight datasets.
+On ECL, NsDiff has lower point errors, while SpecVAE improves both distributional metrics.
+The distributional gains therefore extend beyond improvements in the predictive mean.
+A direct time-domain heteroscedastic VAE comparison~\cite{Wang2026VolDyVAE} in Supplementary Material~\ref{appendix:lsg_vae_baseline} further differentiates the metrics.
+On Exchange, this baseline obtains lower CRPS but higher QICE than SpecVAE.
+Its stronger distributional score coexists with less balanced empirical quantile-bin occupancy, highlighting the value of assessing calibration alongside CRPS.
 
 \subsection{Component Ablations}
 \label{sec:ablation_main}
 
 \input{tab/tab_ablation_main}
 
-We ablate the adaptive masks, band-wise reconstruction, latent cross-band attention, scale cross-band context, and band-specific latent projections, and compare against a single-band VAE.
+The ablations test the roles of spectral separation, band-level supervision, and cross-band interaction.
 All variants use the same dataset-specific configuration, splits, training budget, model selection, and sample count as the full model.
 Table~\ref{tab:ablation_main} reports averages over the nine datasets.
-Every tested removal increases CRPS and QICE.
-Removing band-wise reconstruction increases CRPS from 0.2963 to 0.3087, supporting the role of explicit band-level supervision.
-Removing scale cross-band context gives the largest CRPS and QICE increases among the tested variants, to 0.3152 and 2.923.
-This identifies scale interaction as an important component of the uncertainty estimates.
+Fixed equal-width masks and the single-band VAE both worsen CRPS and QICE, supporting learned passbands and the retention of multiple frequency components.
+Removing band-wise reconstruction degrades performance more than fixing the masks, suggesting that direct supervision of each band's historical content helps make the decomposition useful for forecasting.
+
+Latent attention exchanges trajectory features, while scale context supplies information to the uncertainty head.
+Removing either interaction worsens both metrics.
+Removing scale context gives the largest CRPS and QICE increases, to 0.3152 and 2.923.
+This supports estimating band-wise scales with information from other bands.
+Sharing latent projections also degrades performance, indicating a benefit from preserving band-specific temporal mappings alongside these interactions.
 Full MAE/MSE results and the replacement protocols are in Supplementary Material~\ref{appendix:ablation_protocol}.
 
 \subsection{Spectral Uncertainty Analysis}
@@ -56,7 +61,7 @@ Full MAE/MSE results and the replacement protocols are in Supplementary Material
 On band-limited synthetic data, we test whether the retained uncertainty profile localizes a known noise band.
 Peak Frequency Error (PFE) measures the displacement of its dominant peak from the known target, while Spectral Profile MSE (SP-MSE) measures profile mismatch.
 Table~\ref{tab:synthetic_main} shows that SpecVAE reduces PFE from 0.2604 for NsDiff to 0.0052 and SP-MSE from 15615.84 to 1166.37.
-The similar target-band energy ratios and lower PFE indicate that SpecVAE localizes uncertainty more sharply within the known noise band.
+The similar target-band energy ratios show that the difference lies in allocation within the band: SpecVAE places its dominant uncertainty peak closer to the known noise frequency.
 Generation details and the full visualization are in Supplementary Material~\ref{appendix:synthetic_frequency_localization}.
 
 \begin{figure}[t]
@@ -76,7 +81,9 @@ Generation details and the full visualization are in Supplementary Material~\ref
 \paragraph{Uncertainty allocation on Solar}
 Figure~\ref{fig:real_spectral_main} compares the retained uncertainty profile with empirical residual spectral energy on Solar.
 Their Spearman correlation is 0.986, and both concentrate in the low-frequency non-DC region.
-Together with the high-frequency synthetic case, this shows that the estimated uncertainty allocation adapts to the spectral structure of the data.
+The predicted profile is broader than the residual spectrum.
+The high correlation captures their frequency ranking, with the largest uncertainty assigned to the dominant residual region.
+Together with the high-frequency synthetic case, this supports a data-dependent allocation across spectral regions.
 Additional spectral analyses are in Supplementary Material~\ref{appendix:mechanism_diagnostics} and~\ref{appendix:real_spectral_uncertainty}.
 
 
@@ -84,19 +91,11 @@ Additional spectral analyses are in Supplementary Material~\ref{appendix:mechani
 
 \paragraph{Alignment across datasets}
 Table~\ref{tab:checkpoint_main} extends the spectral analysis to ETTm2, ECL, Solar, and Traffic.
-For each dataset, we average the retained uncertainty profile over forecast times and channels and compare it with the empirical residual power spectrum.
-Residual-spectrum alignment (RSA) is the Spearman correlation between these profiles across frequencies.
-The reported full-grid RSA ranges from 0.790 on ECL to 0.988 on Solar, with an average of 0.919.
-The Solar value differs slightly from Figure~\ref{fig:real_spectral_main}, which excludes the DC bin before computing its non-DC alignment.
-This comparison distinguishes agreement over the complete spectral profile from agreement among oscillatory components.
-
-RSA and QICE assess different properties: RSA measures spectral agreement with residual energy, whereas QICE measures calibration of the aggregated predictive distribution.
-ECL has the weakest spectral alignment among these datasets, while ETTm2 and Solar show close agreement.
-Reporting average RSA alongside CRPS and QICE therefore connects the retained frequency profile with the quality and calibration of the aggregated forecast.
-
-The learned latent cross-band gates range from 0.200 to 0.292, compared with their initialization at 0.1.
-SpecVAE therefore retains nonzero cross-band exchange alongside its band-specific paths.
-Together with the component ablations, these results connect the model's predictive gains with an inspectable spectral representation.
+Residual-spectrum alignment (RSA) is the Spearman correlation across frequencies between the retained uncertainty profile, averaged over forecast times and channels, and the residual power spectrum.
+RSA ranges from 0.790 on ECL to 0.988 on Solar, with an average of 0.919, showing that the association recurs across datasets.
+ECL has the weakest RSA but a QICE of 1.341, lower than ETTm2 and Traffic.
+This difference separates frequency ranking of residual energy from quantile calibration of the aggregated forecast: strong calibration can coexist with less precise spectral alignment.
+The learned gates indicate retained cross-band exchange, whose predictive contribution is assessed by the attention ablation.
 
 \subsection{Qualitative Prediction Intervals}
 \label{sec:qualitative_visualization}
@@ -107,7 +106,7 @@ Figure~\ref{fig:showcase_etth1_main} compares the forecast distributions on a sh
 SpecVAE follows the repeated rise--fall pattern while expanding its 95\% interval around sharper drops.
 NsDiff also captures the periodic pattern, but its interval width oscillates more closely with the predicted cycles.
 TMDM gives a smoother uncertainty envelope that under-represents several negative excursions in this example.
-The visualization makes the aggregate scores concrete: predictive means and interval widths respond differently to the same local changes.
+This window illustrates how similar periodic mean patterns can accompany different local uncertainty responses.
 The additional ETTh2, ETTm1, ETTm2, and ECL windows are provided in Supplementary Material~\ref{appendix:additional_showcases}.
 
 \subsection{Efficiency Analysis}
@@ -121,6 +120,8 @@ The additional ETTh2, ETTm1, ETTm2, and ECL windows are provided in Supplementar
 \end{figure}
 
 For input length 168 and horizon 192, SpecVAE takes 150.53\,ms per inference batch, compared with 921.58\,ms for NsDiff under the shared setting in Figure~\ref{fig:inference_time_bubble}.
-This is the lowest measured latency among the compared methods and accompanies the lowest CRPS and MSE in this benchmark.
-One-shot VAE sampling generates each forecast trajectory in a single pass.
-Full efficiency results and forecast showcases are in Supplementary Material~\ref{appendix:efficiency_details} and~\ref{appendix:additional_showcases}.
+SpecVAE achieves the lowest measured latency, CRPS, and MSE.
+One-shot VAE generation uses a single pass, avoiding the repeated denoising that can make even smaller diffusion models slower.
+SpecVAE's training batch takes longer than NsDiff's, so the computational gain concerns inference.
+These timings use 20 samples, while the main quality evaluation uses 100.
+Full measurements are in Supplementary Material~\ref{appendix:efficiency_details}.
