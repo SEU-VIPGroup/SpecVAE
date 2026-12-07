@@ -3,7 +3,7 @@
 
 Probabilistic time series forecasting estimates the predictive distribution of future observations to support risk-aware decisions in applications such as energy and finance~\cite{Gneiting2014ProbForecasting,Hong2016ProbLoadForecast,Sezer2020FinanceDL}.
 Recent latent-variable~\cite{Wu2025K2VAE,Wei2025TARFVAE} and diffusion-based forecasters~\cite{Rasul2021TimeGrad,Ye2025NsDiff} learn distributions over future trajectories, while heteroscedastic regression explicitly predicts input-dependent scales~\cite{Nix1994MeanVariance,lazaro2011variational}.
-These approaches capture possible future outcomes and changes in their uncertainty over time.
+Aleatoric uncertainty reflects observational noise~\cite{wen2026survey}.
 
 Temporal variation is one aspect of uncertainty in a mixed-frequency signal.
 Real-world sequences combine trends, seasonal cycles, and higher-frequency fluctuations~\cite{Oppenheim1999DiscreteTimeSignal}, whose uncertainty can differ across components and evolve over time.
