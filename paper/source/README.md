@@ -27,3 +27,9 @@ python figs/plot_spectral_motivation.py
 ```
 
 The script exports `spectral_motivation.pdf`, `.svg`, and `.png` beside itself; the curves are illustrative, not experimental measurements.
+
+Figure 5 uses the shared diagram palette, with SpecVAE in red. Its original CRPS/MSE values, benchmark times, label positions, and logarithmic bubble-area mapping are preserved. Regenerate it with NumPy and Matplotlib:
+
+```bash
+python figs/plot_inference_time_bubble.py --output-dir figs
+```
