@@ -6,8 +6,10 @@
   \setlength{\tabcolsep}{3pt}
   \begin{tabular}{lrr}
     \toprule
-    Variant & CRPS & QICE \\
+    \rowcolor{tableheadercolor}
+    \textbf{Variant} & \textbf{CRPS} & \textbf{QICE} \\
     \midrule
+    \rowcolor{specvaerowcolor}
     Full SpecVAE & \textcolor{bestcolor}{\textbf{0.2963}} & \textcolor{bestcolor}{\textbf{2.501}} \\
     w/o adaptive masks & \textcolor{secondbestcolor}{\underline{0.3018}} & \textcolor{secondbestcolor}{\underline{2.634}} \\
     w/o band-wise reconstruction & 0.3087 & 2.781 \\

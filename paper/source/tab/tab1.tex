@@ -4,9 +4,10 @@
   \centering
   \small
   \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{cc|ccccccccc}
+  \begin{tabular}{ccccccccccc}
     \toprule
-    Models & Metric & ETTh1 & ETTh2 & ETTm1 & ETTm2 & ECL & EXG & ILI & Solar & Traffic \\
+    \rowcolor{tableheadercolor}
+    \textbf{Models} & \textbf{Metric} & \textbf{ETTh1} & \textbf{ETTh2} & \textbf{ETTm1} & \textbf{ETTm2} & \textbf{ECL} & \textbf{EXG} & \textbf{ILI} & \textbf{Solar} & \textbf{Traffic} \\
     \midrule
     TimeGrad & CRPS & 0.606 & 1.212 & 0.647 & 0.775 & 0.397 & 0.826 & 1.140 & 0.293 & 0.407 \\
     (ICML'21) & QICE & 6.731 & 9.488 & 6.693 & 6.962 & 7.118 & 9.464 & 6.519 & 7.378 & 4.581 \\
@@ -32,7 +33,9 @@
     K$^2$VAE & CRPS & \textcolor{secondbestcolor}{\underline{0.374}} & 0.546 & \textcolor{secondbestcolor}{\underline{0.326}} & 0.302 & 0.269 & 0.369 & \textcolor{secondbestcolor}{\underline{0.766}} & \textcolor{secondbestcolor}{\underline{0.186}} & \textcolor{secondbestcolor}{\underline{0.291}} \\
     (ICML'25) & QICE & 3.252 & 5.587 & 4.070 & 4.339 & \textcolor{secondbestcolor}{\underline{2.210}} & 6.504 & 5.880 & 5.402 & 3.630 \\
     \midrule
+    \rowcolor{specvaerowcolor}
     SpecVAE & CRPS & \textcolor{bestcolor}{\textbf{0.340}} & \textcolor{bestcolor}{\textbf{0.307}} & \textcolor{bestcolor}{\textbf{0.284}} & \textcolor{bestcolor}{\textbf{0.217}} & \textcolor{bestcolor}{\textbf{0.241}} & \textcolor{bestcolor}{\textbf{0.285}} & \textcolor{bestcolor}{\textbf{0.575}} & \textcolor{bestcolor}{\textbf{0.145}} & \textcolor{bestcolor}{\textbf{0.265}} \\
+    \rowcolor{specvaerowcolor}
     \textbf{(ours)} & QICE & \textcolor{bestcolor}{\textbf{1.257}} & \textcolor{bestcolor}{\textbf{1.773}} & \textcolor{bestcolor}{\textbf{1.696}} & \textcolor{bestcolor}{\textbf{1.603}} & \textcolor{bestcolor}{\textbf{1.341}} & \textcolor{bestcolor}{\textbf{4.120}} & \textcolor{bestcolor}{\textbf{5.489}} & \textcolor{bestcolor}{\textbf{0.980}} & \textcolor{bestcolor}{\textbf{3.336}} \\
     \bottomrule
   \end{tabular}

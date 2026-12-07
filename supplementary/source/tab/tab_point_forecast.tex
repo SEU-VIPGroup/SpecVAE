@@ -2,9 +2,10 @@
   \centering
   \footnotesize
   \resizebox{\textwidth}{!}{
-  \begin{tabular}{cc|ccccccccc}
+  \begin{tabular}{ccccccccccc}
     \toprule
-    Models & Metric & ETTh1 & ETTh2 & ETTm1 & ETTm2 & ECL & EXG & ILI & Solar & Traffic \\
+    \rowcolor{tableheadercolor}
+    \textbf{Models} & \textbf{Metric} & \textbf{ETTh1} & \textbf{ETTh2} & \textbf{ETTm1} & \textbf{ETTm2} & \textbf{ECL} & \textbf{EXG} & \textbf{ILI} & \textbf{Solar} & \textbf{Traffic} \\
     \midrule
     TimeGrad & MAE & 0.813 & 1.496 & 0.831 & 0.967 & 0.504 & 1.058 & 1.414 & 0.446 & 0.535 \\
     (ICML'21) & MSE & 1.062 & 3.462 & 1.218 & 1.690 & 0.505 & 1.567 & 4.197 & 0.475 & 0.983 \\
@@ -30,10 +31,12 @@
     K$^2$VAE & MAE & 0.480 & 0.486 & 0.409 & 0.343 & 0.346 & 0.371 & \textcolor{secondbestcolor}{\underline{0.830}} & \textcolor{secondbestcolor}{\underline{0.239}} & 0.378 \\
     (ICML'25) & MSE & 0.525 & 0.506 & 0.384 & 0.276 & 0.255 & \textcolor{secondbestcolor}{\underline{0.287}} & \textcolor{secondbestcolor}{\underline{2.703}} & \textcolor{secondbestcolor}{\underline{0.211}} & 0.644 \\
     \midrule
+    \rowcolor{specvaerowcolor}
     SpecVAE & MAE & \textcolor{bestcolor}{\textbf{0.456}} & \textcolor{bestcolor}{\textbf{0.411}} & \textcolor{bestcolor}{\textbf{0.377}} & \textcolor{bestcolor}{\textbf{0.281}} & \textcolor{secondbestcolor}{\underline{0.308}} & \textcolor{bestcolor}{\textbf{0.371}} & \textcolor{bestcolor}{\textbf{0.716}} & \textcolor{bestcolor}{\textbf{0.209}} & \textcolor{bestcolor}{\textbf{0.334}} \\
+    \rowcolor{specvaerowcolor}
     \textbf{(ours)} & MSE & \textcolor{bestcolor}{\textbf{0.481}} & \textcolor{bestcolor}{\textbf{0.386}} & \textcolor{bestcolor}{\textbf{0.354}} & \textcolor{bestcolor}{\textbf{0.214}} & \textcolor{secondbestcolor}{\underline{0.221}} & \textcolor{bestcolor}{\textbf{0.273}} & \textcolor{bestcolor}{\textbf{1.732}} & \textcolor{bestcolor}{\textbf{0.186}} & \textcolor{bestcolor}{\textbf{0.597}} \\
     \bottomrule
   \end{tabular}}
-  \caption{MAE/MSE result on nine real-world datasets. Lower is better, \textcolor{bestcolor}{\textbf{boldface}} indicates the best result, and \textcolor{secondbestcolor}{\underline{underlined blue}} indicates the second-best result among reported methods.}
+  \caption{MAE/MSE result on nine real-world datasets. Lower is better, \textcolor{bestcolor}{\textbf{boldface}} indicates the best result, and \textcolor{secondbestcolor}{\underline{underlining}} indicates the second-best result among reported methods.}
   \label{tab:point_forecast_results}
 \end{table*}

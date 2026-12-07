@@ -3,8 +3,10 @@
     \footnotesize
     \begin{tabular}{lrrrrrr}
         \toprule
-        Model & Params & Steps & Train ms & Inference ms & Train MB & Inference MB \\
+        \rowcolor{tableheadercolor}
+        \textbf{Model} & \textbf{Params} & \textbf{Steps} & \textbf{Train ms} & \textbf{Inference ms} & \textbf{Train MB} & \textbf{Inference MB} \\
         \midrule
+        \rowcolor{specvaerowcolor}
         SpecVAE & 7.24M & -- & 509.08 & 150.53 & 157.75 & 141.05 \\
         NsDiff & 9.44M & 20 & 343.46 & 921.58 & 428.65 & 246.28 \\
         TimeGrad & 0.19M & 100 & 527.70 & 92487.58 & 73.11 & 33.99 \\

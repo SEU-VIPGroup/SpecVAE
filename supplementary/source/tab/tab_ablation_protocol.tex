@@ -3,8 +3,10 @@
   \footnotesize
   \begin{tabular}{l c c c c}
     \toprule
-    Variant & Avg. CRPS & Avg. QICE & Avg. MAE & Avg. MSE \\
+    \rowcolor{tableheadercolor}
+    \textbf{Variant} & \textbf{Avg. CRPS} & \textbf{Avg. QICE} & \textbf{Avg. MAE} & \textbf{Avg. MSE} \\
     \midrule
+    \rowcolor{specvaerowcolor}
     Full SpecVAE & \textcolor{bestcolor}{\textbf{0.2963}} & \textcolor{bestcolor}{\textbf{2.501}} & \textcolor{bestcolor}{\textbf{0.3850}} & \textcolor{bestcolor}{\textbf{0.4942}} \\
     w/o adaptive masks & \textcolor{secondbestcolor}{\underline{0.3018}} & \textcolor{secondbestcolor}{\underline{2.634}} & \textcolor{secondbestcolor}{\underline{0.3892}} & \textcolor{secondbestcolor}{\underline{0.5075}} \\
     w/o band-wise reconstruction & 0.3087 & 2.781 & 0.3976 & 0.5234 \\
@@ -14,6 +16,6 @@
     Single-band VAE & 0.3128 & 2.887 & 0.4007 & 0.5352 \\
     \bottomrule
   \end{tabular}
-  \caption{Ablation results averaged over the nine real-world datasets. QICE is reported in percentage points. Lower is better for all metrics; red boldface indicates the best result and underlined blue indicates the second-best result.}
+  \caption{Ablation results averaged over the nine real-world datasets. QICE is reported in percentage points. Lower is better for all metrics; boldface indicates the best result and underlining indicates the second-best result.}
   \label{tab:ablation_protocol}
 \end{table*}
