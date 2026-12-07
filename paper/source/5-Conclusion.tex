@@ -1,11 +1,11 @@
 \section{Conclusions}
 \label{sec:conclusion}
 
-We introduced SpecVAE, a probabilistic forecaster that models aleatoric uncertainty across learned spectral bands rather than only through a single time-varying scale.
+We introduced SpecVAE, a probabilistic forecaster that models time-varying aleatoric uncertainty through coupled location-scale estimates across learned spectral bands.
 The model combines adaptive spectral decomposition, band-wise latent projections, cross-band coupling, and a band-wise location-scale decoder, retaining frequency-resolved uncertainty while producing a standard predictive distribution for evaluation.
-Across real-world benchmarks, ablations, and a controlled synthetic study, frequency-aware uncertainty modeling improved probabilistic forecasts without sacrificing point accuracy and localized uncertainty in the relevant spectral region.
+Across real-world benchmarks, ablations, and a controlled synthetic study, frequency-aware uncertainty modeling improved probabilistic forecasts, achieved the lowest point errors on eight of nine datasets, and localized uncertainty in the relevant spectral region.
 These findings point to two practical takeaways.
-First, frequency-resolved scales are not only a diagnostic output; through heteroscedastic spectral weighting, they also reshape the learning signal by reducing the influence of high-variance components.
-Second, predictive aggregation keeps the model compatible with ordinary forecast evaluation, so CRPS, QICE, MAE, and MSE are computed on the same predictive distribution used by competing probabilistic forecasters.
-SpecVAE is therefore best viewed as a frequency-aware uncertainty layer for probabilistic forecasting, with current limitations in channel-shared time-invariant masks and diagonal variance aggregation discussed in Supplementary Material~\ref{appendix:limitations}.
-These choices keep the model lightweight for one-shot sampling, preserve reuse, and leave richer covariance modeling for future work.
+First, band-wise scales guide historical reconstruction: heteroscedastic Gaussian weighting reduces the influence of high-variance residuals on the corresponding mean gradients.
+Second, predictive aggregation connects the band-wise estimates to a time-domain forecast whose accuracy and calibration are evaluated with CRPS, QICE, MAE, and MSE under a shared benchmark protocol.
+SpecVAE connects component-level uncertainty learning with aggregate forecasting through channel-shared spectral masks, coupled band-wise decoders, and diagonal variance aggregation (Supplementary Material~\ref{appendix:limitations}).
+The resulting forecasts combine an inspectable uncertainty allocation with efficient one-shot sampling; richer covariance modeling and time-adaptive spectral partitions are directions for future work.

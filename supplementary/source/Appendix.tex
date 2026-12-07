@@ -10,17 +10,16 @@ Table~\ref{tab:point_forecast_results} reports the point-forecasting results cor
 For every probabilistic forecaster, MAE and MSE are computed from the predictive mean, while the data splits, input length, prediction length, sample budget, checkpoint-selection rule, and test protocol are kept the same as in the main real-world benchmark.
 The point metrics answer a narrower question than CRPS and QICE.
 CRPS and QICE evaluate the quality and calibration of the full predictive distribution; MAE and MSE test whether the center of that distribution remains accurate.
-A method can improve interval quality by inflating uncertainty, but such a change would not improve MAE or MSE.
 Reporting the point metrics therefore checks whether SpecVAE's distributional gains are accompanied by a reliable predictive mean.
 
 \input{tab/tab_point_forecast}
 
 SpecVAE obtains the lowest MAE and MSE on eight of the nine datasets: ETTh1, ETTh2, ETTm1, ETTm2, Exchange, ILI, Solar, and Traffic.
 The only exception is ECL, where NsDiff is slightly better and SpecVAE is the second-best method on both MAE and MSE.
-The ECL gap is small in MAE (0.308 for SpecVAE versus 0.306 for NsDiff) and MSE (0.221 versus 0.209), while the gains on ILI, Solar, Traffic, and the ETT datasets are larger.
+On ECL, SpecVAE has MAE 0.308 and MSE 0.221, compared with 0.306 and 0.209 for NsDiff.
 For example, on ILI, SpecVAE reduces MSE from 2.846 for NsDiff to 1.732, and on Solar it reduces MSE from 0.242 to 0.186.
 Across the nine datasets, SpecVAE reduces the average MAE from 0.467 to 0.385 and the average MSE from 0.679 to 0.494 relative to NsDiff, corresponding to average reductions of 17.6\% and 27.3\%, respectively.
-Paired with the CRPS and QICE results in the main text, the point-forecasting results show that frequency-aware uncertainty modeling improves the predictive distribution without degrading the deterministic forecast used as its location.
+Paired with the CRPS and QICE results in the main text, the point-forecasting results show improvements in both distributional quality and average predictive-mean accuracy.
 
 \section{Ablation and Mechanism Analysis}
 \label{appendix:ablation_mechanism}
@@ -33,7 +32,7 @@ Removing adaptive spectral masks increases the average CRPS and QICE, indicating
 Removing band-wise reconstruction leads to a larger degradation, which is consistent with explicit band-level supervision stabilizing the learned spectral representation.
 Disabling latent cross-band attention or sharing latent projections across bands also worsens all average metrics, showing that cross-frequency dependency modeling and band-specific temporal evolution are both useful.
 The largest degradation occurs when the scale cross-band context is removed, which points to the importance of cross-band information for estimating predictive uncertainty scales.
-Finally, collapsing the model into a single-band VAE gives the worst MAE and MSE and substantially degrades CRPS and QICE, showing that the gains come from the multi-band spectral uncertainty design rather than the VAE backbone alone.
+Finally, collapsing the model into a single-band VAE gives the worst MAE and MSE and substantially degrades CRPS and QICE, supporting the contribution of the multi-band spectral uncertainty design to both point and distributional accuracy.
 
 Second, the mechanism analysis directly examines whether the learned uncertainty behaves as intended in the frequency domain.
 We measure the alignment between predicted spectral uncertainty and empirical residual spectral energy, together with the learned strength of latent cross-band coupling.
@@ -74,7 +73,7 @@ which measures how much cross-frequency information is injected into each band r
 Table~\ref{tab:mechanism_diagnostics} reports the diagnostics.
 The high RSA values show that SpecVAE assigns uncertainty to frequencies where residual energy concentrates.
 The learned gate has an average value of 0.231, indicating moderate but non-negligible cross-band coupling.
-The model therefore preserves band-specific latent projections while still exchanging information across frequency bands.
+The model therefore combines band-specific latent projections with learned information exchange across frequency bands.
 
 \input{tab/tab_mechanism_diagnostics}
 
@@ -89,7 +88,7 @@ It is evaluated under the same data protocol as SpecVAE on four representative d
 
 The direct control is useful because it separates two sources of improvement: time-domain heteroscedastic likelihood modeling and explicit spectral uncertainty allocation.
 LSG-VAE/VolDy-VAE gives competitive CRPS and point-forecasting metrics on the reported datasets, showing that a temporal location-scale VAE is already a strong probabilistic backbone.
-However, its calibration behavior is less consistent.
+Its calibration varies across datasets.
 ETTh1 has a relatively low QICE of 1.66 percentage points, but ETTh2, Exchange, and ILI increase to 4.37, 8.38, and 6.84 percentage points, respectively.
 The Exchange result is particularly informative: the CRPS is low, but the QICE is high, showing that a sharp aggregate predictive distribution can still distribute probability mass unevenly across quantile intervals.
 ILI shows a similar calibration stress case under abrupt epidemiological variation.
@@ -99,7 +98,7 @@ CRPS averages location, spread, and tail behavior over the predictive distributi
 QICE instead measures whether realized observations are evenly allocated across quantile bins, making it more sensitive to misallocated uncertainty.
 A time-domain scale head can estimate average dispersion while still forcing trend, seasonal, and high-frequency components to share one uncertainty value at each prediction step.
 SpecVAE relaxes this restriction by assigning uncertainty through adaptive spectral bands before synthesizing the final predictive distribution.
-The direct-control results therefore attribute part of SpecVAE's calibration behavior to frequency-aware uncertainty modeling, beyond simply adding a heteroscedastic VAE decoder.
+The direct-control results support the contribution of explicit frequency-aware uncertainty modeling to SpecVAE's calibration on these datasets.
 
 \section{Real-Checkpoint Spectral Uncertainty Visualization}
 \label{appendix:real_spectral_uncertainty}
@@ -229,7 +228,7 @@ For learned soft masks, the masks are normalized by a partition-of-unity constra
 The latent cross-band attention and cross-band scale context also exchange information across bands, so they do not imply post-decoder independence.
 The implemented aggregation therefore uses the diagonal term as an effective marginal predictive scale.
 If residual cross-band covariance is systematically positive or negative, the summed variance can under- or over-estimate the fully correlated aggregate variance.
-For this reason, the final predictive distribution is evaluated directly with CRPS and QICE, and the retained $\sigma(f,t)$ is used as a frequency-resolved diagnostic rather than a full spectral covariance model.
+For this reason, the final predictive distribution is evaluated directly with CRPS and QICE, and the retained $\sigma(f,t)$ diagnoses the allocation of marginal predictive scales across frequencies.
 \end{proof}
 
 
@@ -244,11 +243,11 @@ The soft mask logits are initialized from coarse low-, mid-, and high-frequency 
 The masks are normalized by a softmax over bands at each frequency bin, ensuring $\sum_b M^{(b)}(f)=1$.
 In the current implementation, these masks are also shared across variables and STFT frames within each forecasting window.
 They are applied independently to each channel's STFT coefficients, so the model uses a common learned spectral partition while retaining channel-specific amplitudes, phases, latent states, and output scales.
-The masks therefore define time-invariant and channel-shared learned passbands rather than variable-specific or time-dependent gates.
+The masks therefore define time-invariant, channel-shared passbands learned at the dataset level.
 The STFT window length is set to $W = L/4$ with 50\% overlap.
 The learnable window is initialized from a Hann window and parameterized as $\mathbf{w}_\theta=\mathrm{Softplus}(\mathbf{u}_\theta)+10^{-6}$.
 This positivity constraint, together with the shared analysis/synthesis window and normalized overlap-add in iSTFT, enforces the nonzero overlap-add condition on covered samples.
-We therefore use the weaker NOLA requirement needed by normalized iSTFT, rather than assuming that an unconstrained learned window automatically satisfies a strict COLA equality.
+Normalized iSTFT requires NOLA on covered samples; a constant overlap-add (COLA) sum is a stronger condition.
 Consequently, the unmasked STFT/iSTFT pair remains well-defined throughout training, and the soft-mask partition $\sum_b M^{(b)}(f)=1$ preserves band additivity up to numerical and boundary effects.
 The band-wise historical reconstruction loss provides an additional empirical check that the learned decomposition remains usable for downstream encoding.
 
@@ -326,12 +325,12 @@ The table shows that ETTm1, ETTm2, and Solar are relatively insensitive to this 
 \subsection{Band-Count and Mask-Temperature Sensitivity}
 \label{appendix:band_mask_sensitivity}
 
-We further evaluate whether SpecVAE is brittle to the number of spectral bands and to the mask-overlap temperature.
+We evaluate how the number of spectral bands and the mask-overlap temperature affect forecasting performance.
 Table~\ref{tab:band_mask_sensitivity} reports a controlled two-dataset study on ETTh1 and Solar, using the dataset-specific patch lengths and learning rates from Table~\ref{tab:specvae_best_configs}, seed 1, 10 training epochs, validation-CRPS checkpoint selection, and 100 test samples.
 ETTh1 follows the long-horizon setting with prediction length 192, while Solar follows the available Solar-NIPS setting in the implementation with prediction length 24.
 The band-count sweep shows no monotonic benefit from simply increasing $B$: ETTh1 is best or tied around $B=3$--$4$, whereas Solar obtains its best band-count result at $B=5$ but remains in the same performance range for $B=2$--$3$.
 The mask-temperature sweep is similarly dataset dependent: ETTh1 changes only mildly across $\rho\in\{0.5,1.0,2.0\}$, while Solar benefits from a softer mask in this diagnostic run.
-The results support treating $B$ and $\rho$ as validation-tunable spectral-resolution controls rather than fixed claims that more bands or sharper masks are universally better.
+These dataset-dependent optima motivate selecting $B$ and $\rho$ on validation data to control spectral resolution and mask overlap.
 
 \input{tab/tab_band_mask_sensitivity}
 
@@ -426,7 +425,7 @@ Figure~\ref{fig:synthetic_frequency_localization} visualizes the frequency-local
 SpecVAE achieves a substantially smaller PFE than NsDiff, placing its dominant uncertainty peak much closer to the known target frequency.
 SpecVAE also obtains a much lower SP-MSE, showing that its recovered uncertainty spectrum better matches the ground-truth spectral profile as a whole.
 The high-band energy ratios of the two models are close.
-The main advantage in this controlled setting is therefore not the total amount of uncertainty mass assigned to the high-frequency region, but the sharper localization of that mass within the correct narrow band.
+The similar high-band energy ratios, together with lower PFE and SP-MSE, identify sharper localization within the known narrow noise band as SpecVAE's advantage in this controlled setting.
 Accordingly, this experiment evaluates frequency-structure recovery, while aggregate probabilistic calibration is measured by CRPS and QICE in the real-world benchmark.
 
 \section{Limitations}
@@ -443,14 +442,12 @@ They evaluate alignment between the learned uncertainty spectrum and empirical f
 
 Second, SpecVAE uses a compact STFT-based decomposition with three adaptive spectral bands.
 The band masks are learned end-to-end, and patch length and learning rate are selected on validation splits, which reduces dependence on a manually chosen fixed partition.
-However, the masks depend on frequency only and are shared across variables and STFT frames within a forecasting window.
-SpecVAE can adapt the effective passbands at the dataset level, but it does not assign separate spectral partitions to individual channels or move band boundaries over time within a single window.
+The masks depend on frequency and are shared across variables and STFT frames, so their effective passbands adapt at the dataset level and remain fixed across channels and time within a window.
 Channel-specific amplitudes, phases, latent states, and output scales remain variable dependent after the shared frequency coordinates are formed.
-The shared-mask design also avoids poorly identifiable per-window passbands under the standard benchmark setting, where no ground-truth spectral partition is available.
 
 Third, the decoded band-wise means and scales are generated in the time domain.
 Their frequency interpretation is supported by the masked STFT decomposition and by band-wise historical reconstruction supervision, which discourages the decoder from assigning a band's past reconstruction to unrelated frequencies.
-For future horizons, however, there is no observed future band decomposition available at prediction time, and the time-domain decoder does not impose an explicit spectral leakage penalty on every generated band.
+Future band outputs are generated by time-domain decoders without an explicit spectral leakage penalty, so they can extend beyond their source passbands.
 Therefore, the retained $\sigma(f,t)$ is used as a mask-weighted frequency attribution of band-wise predictive scales.
 Adding spectral-consistency regularization on decoded future samples, or decoding directly in the STFT domain before inverse synthesis, could further strengthen interpretability when strict spectral locality is required.
 
@@ -462,7 +459,7 @@ Accordingly, the diagonal aggregation is used to form a tractable marginal time-
 The retained $\sigma(f,t)$ should be interpreted as a frequency-resolved marginal uncertainty diagnostic, not as a full covariance model over spectral bands.
 
 Finally, the empirical evaluation follows a long-horizon probabilistic forecasting protocol on nine public datasets, providing a controlled comparison against strong diffusion-based probabilistic forecasters.
-The protocol covers diverse domains and uncertainty patterns, but it does not exhaust all possible deployment regimes.
+The results characterize performance across the domains, uncertainty patterns, and horizon settings represented by these benchmarks.
 Future work can extend the same spectral uncertainty principle to irregular sampling, application-specific risk measures, and broader horizon settings.
 Such extensions would broaden the operating range of frequency-resolved uncertainty modeling.
 
@@ -504,7 +501,7 @@ The main tables report $100\times\mathrm{QICE}$ in percentage points.
 
 Figure~\ref{fig:showcase_etth1} provides a qualitative view of the predictive distributions behind the aggregate metrics.
 On the ETTh1 example, all methods observe the same periodic context and are evaluated on the same prediction horizon.
-SpecVAE follows the repeated rise--fall pattern while expanding its 95\% interval around sharper drops, indicating locally adaptive rather than uniform uncertainty.
+SpecVAE follows the repeated rise--fall pattern while expanding its 95\% interval around sharper drops, showing how its uncertainty adapts to local changes in the signal.
 NsDiff also captures periodic variation, but its interval oscillations are more tightly tied to the predicted cycles, while TMDM produces a smoother uncertainty envelope that under-represents several negative excursions.
 The example matches the aggregate pattern in the main benchmark: lower CRPS and QICE are accompanied by a structured, locally adaptive forecast distribution.
 Additional showcases on ETTh2, ETTm1, ETTm2, and ECL are provided in Supplementary Material~\ref{appendix:additional_showcases}.

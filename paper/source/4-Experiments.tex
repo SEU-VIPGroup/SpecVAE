@@ -56,7 +56,7 @@ Full MAE/MSE results and the replacement protocols are in Supplementary Material
 On band-limited synthetic data, we test whether the retained uncertainty profile localizes a known noise band.
 Peak Frequency Error (PFE) measures the displacement of its dominant peak from the known target, while Spectral Profile MSE (SP-MSE) measures profile mismatch.
 Table~\ref{tab:synthetic_main} shows that SpecVAE reduces PFE from 0.2604 for NsDiff to 0.0052 and SP-MSE from 15615.84 to 1166.37.
-The target-band energy ratios are similar, so the difference is sharper localization within the band rather than simply placing more uncertainty mass there.
+The similar target-band energy ratios and lower PFE indicate that SpecVAE localizes uncertainty more sharply within the known noise band.
 Generation details and the full visualization are in Supplementary Material~\ref{appendix:synthetic_frequency_localization}.
 
 \begin{figure}[t]
@@ -76,7 +76,7 @@ Generation details and the full visualization are in Supplementary Material~\ref
 \paragraph{Real-checkpoint alignment}
 Figure~\ref{fig:real_spectral_main} compares the retained uncertainty profile with empirical residual spectral energy on Solar.
 Their Spearman correlation is 0.986, and both concentrate in the low-frequency non-DC region.
-Together with the high-frequency synthetic case, this shows data-dependent allocation rather than a fixed preference for higher frequencies.
+Together with the high-frequency synthetic case, this shows that the estimated uncertainty allocation adapts to the spectral structure of the data.
 Additional checkpoint diagnostics are in Supplementary Material~\ref{appendix:mechanism_diagnostics} and~\ref{appendix:real_spectral_uncertainty}.
 
 
@@ -92,7 +92,7 @@ This comparison distinguishes agreement over the complete spectral profile from 
 
 RSA and QICE assess different properties: RSA measures spectral agreement with residual energy, whereas QICE measures calibration of the aggregated predictive distribution.
 ECL has the weakest spectral alignment among these checkpoints, while ETTm2 and Solar show close agreement.
-The average RSA therefore summarizes the frequency-profile diagnostic alongside the distributional scores, rather than replacing the calibration evaluation.
+Reporting average RSA alongside CRPS and QICE therefore connects the retained frequency profile with the quality and calibration of the aggregated forecast.
 
 The learned latent cross-band gates range from 0.200 to 0.292, compared with their initialization at 0.1.
 The checkpoints therefore retain nonzero cross-band exchange alongside their band-specific paths.
@@ -122,5 +122,5 @@ The additional ETTh2, ETTm1, ETTm2, and ECL windows are provided in Supplementar
 
 For input length 168 and horizon 192, SpecVAE takes 150.53\,ms per inference batch, compared with 921.58\,ms for NsDiff under the shared setting in Figure~\ref{fig:inference_time_bubble}.
 This is the lowest measured latency among the compared methods and accompanies the lowest CRPS and MSE in this benchmark.
-One-shot VAE sampling avoids iterative reverse diffusion.
+One-shot VAE sampling generates each forecast trajectory in a single pass.
 Full efficiency results and forecast showcases are in Supplementary Material~\ref{appendix:efficiency_details} and~\ref{appendix:additional_showcases}.

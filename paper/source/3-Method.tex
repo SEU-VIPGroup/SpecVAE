@@ -19,8 +19,8 @@ The objective is to model the conditional predictive distribution of the future 
     p_\theta(\boldsymbol{\mathcal{Y}} | \boldsymbol{\mathcal{X}}).
 \end{equation}
 
-We depart from existing formulations by observing that real-world time series admit a natural spectral decomposition: $\mathbf{x}_t = \sum_{b=1}^{B} \mathbf{x}_t^{(b)}$, where each $\mathbf{x}_t^{(b)}$ corresponds to the contribution from frequency band $b$.
-The key observation is that uncertainty is not uniform across these bands: each band $b$ carries its own time-varying uncertainty $\sigma_t^{(b)}$.
+Real-world time series admit a natural spectral decomposition: $\mathbf{x}_t = \sum_{b=1}^{B} \mathbf{x}_t^{(b)}$, where each $\mathbf{x}_t^{(b)}$ corresponds to the contribution from frequency band $b$.
+Uncertainty varies across these bands: each band $b$ carries its own time-varying uncertainty $\sigma_t^{(b)}$.
 We formalize this as the spectral heteroscedasticity property:
 \begin{definition}[Spectral Heteroscedasticity]
 \label{def:spectral_hetero}
@@ -50,7 +50,7 @@ To retain local temporal variation during frequency separation, we apply the Sho
     \mathbf{S}_c(f, \tau) = \mathrm{STFT}(\tilde{\boldsymbol{\mathcal{X}}}_{:,c}; \mathbf{w}_\theta),
 \end{equation}
 where $\mathbf{w}_\theta$ is a parameterized window function and $c$ indexes variables.
-The window is initialized from a Hann window, parameterized as $\mathbf{w}_\theta[n]=\mathrm{Softplus}(\mathbf{u}_\theta[n])+\epsilon_w$, and shared by STFT and iSTFT; this satisfies the nonzero overlap-add (NOLA) condition for normalized iSTFT rather than assuming unconstrained COLA compatibility.
+The window is initialized from a Hann window, parameterized as $\mathbf{w}_\theta[n]=\mathrm{Softplus}(\mathbf{u}_\theta[n])+\epsilon_w$, and shared by STFT and iSTFT; this positive, shared window satisfies the nonzero overlap-add (NOLA) condition required by normalized iSTFT on covered samples.
 To obtain an additive partition, we normalize learnable frequency-bin logits into soft spectral masks $\{\mathbf{M}^{(b)}\}_{b=1}^{B}$:
 \begin{gather}
     \mathbf{M}^{(b)}(f) =
@@ -71,7 +71,7 @@ The partition-of-unity constraint gives $\sum_b \mathbf{S}^{(b)}_c(f,\tau)=\math
 
 We use $B=3$ adaptive bands, with logits initialized from coarse low-, mid-, and high-frequency templates.
 End-to-end training adapts the passbands at the dataset level; the formulation also permits other band counts.
-The learned masks are shared across variables and STFT frames, defining dataset-level passbands rather than time-varying boundaries.
+The learned masks are shared across variables and STFT frames, defining time-invariant, dataset-level passbands.
 Channel-specific amplitudes, phases, latent states, and output scales capture variable heterogeneity.
 Temporal variation is represented by the STFT coefficients, band-specific latent projections, and time-varying scales $\boldsymbol{\sigma}^{(b)}_t$.
 
@@ -160,9 +160,9 @@ To inspect how predicted uncertainty is allocated across frequencies, we retain 
     \boldsymbol{\sigma}^2(f, t) \triangleq \sum_{b=1}^{B} \mathbf{M}^{(b)}(f)\boldsymbol{\sigma}^{(b)2}_t,
 \end{equation}
 which attributes decoded band scales to the learned frequency coordinates.
-The decoders operate in the time domain, so their future contributions need not have hard spectral support.
+The time-domain decoders allow future contributions to extend beyond their source passbands.
 Frequency locality is anchored by masked STFT inputs, band-specific latent paths, and historical band-wise reconstruction.
-This profile is therefore a mask-weighted diagnostic, not a full spectral likelihood over future Fourier coefficients.
+The profile diagnoses the allocation of decoded scales through the learned masks; the predictive likelihood is defined on the aggregated time-domain output.
 Supplementary Material~\ref{appendix:synthetic_frequency_localization} uses this representation in a controlled synthetic setting where the target uncertainty frequency is known.
 
 
@@ -173,7 +173,6 @@ The aggregated future likelihood supervises the combined forecast.
 Band-wise historical reconstruction provides a matched target for each path, anchoring the allocation of uncertainty across bands.
 We combine these losses with latent KL regularization, using $\tilde{\boldsymbol{\mathcal{X}}}^{(b)}$ as the reconstruction target and the observed $\boldsymbol{\mathcal{Y}}$ as the forecasting target.
 The KL term regularizes each band's variational posterior toward a standard Gaussian prior, with $\beta$ controlling its weight.
-No future band targets are needed.
 The total loss $\mathcal{L}$ is:
 \begin{align}
     \mathcal{L} &= \sum_{b=1}^{B} \underbrace{\mathcal{L}^{(b)}_{rec}}_{\text{Band-$b$ recon.}}
