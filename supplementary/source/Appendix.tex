@@ -7,7 +7,7 @@
 \label{appendix:point_forecast}
 
 Table~\ref{tab:point_forecast_results} reports the point-forecasting results corresponding to the main probabilistic benchmark.
-For every probabilistic forecaster, MAE and MSE are computed from the predictive mean, while the data splits, input length, prediction length, sample budget, checkpoint-selection rule, and test protocol are kept the same as in the main real-world benchmark.
+For every probabilistic forecaster, MAE and MSE are computed from the predictive mean, while the data splits, input length, prediction length, sample budget, model-selection rule, and test protocol are kept the same as in the main real-world benchmark.
 The point metrics answer a narrower question than CRPS and QICE.
 CRPS and QICE evaluate the quality and calibration of the full predictive distribution; MAE and MSE test whether the center of that distribution remains accurate.
 Reporting the point metrics therefore checks whether SpecVAE's distributional gains are accompanied by a reliable predictive mean.
@@ -42,14 +42,14 @@ The diagnostics add a mechanism check to CRPS and QICE: the main benchmark tests
 \label{appendix:ablation_protocol}
 
 The ablation study is designed to separate the contribution of each SpecVAE component from the overall model.
-We evaluate all variants on the nine real-world datasets under the same data splits, input length, prediction length, optimizer, training budget, validation-based checkpoint selection, and sampling procedure as the main benchmark.
+We evaluate all variants on the nine real-world datasets under the same data splits, input length, prediction length, optimizer, training budget, validation-based model selection, and sampling procedure as the main benchmark.
 All variants use the validation-selected main-benchmark configuration for each dataset, including the dataset-specific patch length and learning rate reported in Table~\ref{tab:specvae_best_configs}.
 The tested variants are: replacing adaptive masks with fixed equal-width frequency bands, removing band-wise reconstruction, removing latent cross-band attention, removing cross-band context from the scale head, sharing the latent projections across bands, and collapsing the model into a single-band VAE.
 Table~\ref{tab:ablation_protocol} reports the results.
 
 \input{tab/tab_ablation_protocol}
 
-\subsection{Mechanism Diagnostics}
+\subsection{Spectral Alignment and Cross-Band Coupling}
 \label{appendix:mechanism_diagnostics}
 
 To verify whether SpecVAE learns frequency-selective uncertainty, we evaluate diagnostics computed from model predictions and retained band-wise scales.
@@ -82,7 +82,7 @@ The model therefore combines band-specific latent projections with learned infor
 
 To test whether the gains of SpecVAE can be explained by the VAE backbone or by a generic heteroscedastic location-scale decoder, we add a direct time-domain control based on LSG-VAE/VolDy-VAE.
 The baseline keeps a strong variational forecaster with time-varying location and scale outputs, but removes the components that make SpecVAE frequency-aware: adaptive spectral masks, band-specific latent projections, cross-band latent and scale coupling, and retained frequency-resolved uncertainty scales.
-It is evaluated under the same data protocol as SpecVAE on four representative datasets, using the same input and prediction lengths, validation-based checkpoint selection, and probabilistic evaluation pipeline.
+It is evaluated under the same data protocol as SpecVAE on four representative datasets, using the same input and prediction lengths, validation-based model selection, and probabilistic evaluation pipeline.
 
 \input{tab/tab_lsg_vae_direct_baseline}
 
@@ -100,13 +100,13 @@ A time-domain scale head can estimate average dispersion while still forcing tre
 SpecVAE relaxes this restriction by assigning uncertainty through adaptive spectral bands before synthesizing the final predictive distribution.
 The direct-control results support the contribution of explicit frequency-aware uncertainty modeling to SpecVAE's calibration on these datasets.
 
-\section{Real-Checkpoint Spectral Uncertainty Visualization}
+\section{Spectral Uncertainty and Residual Energy on SolarEnergy}
 \label{appendix:real_spectral_uncertainty}
 
-The mechanism diagnostics above summarize frequency-domain behavior with aggregate statistics.
-We additionally provide a direct residual-spectrum diagnostic from a real validation-selected SpecVAE checkpoint on SolarEnergy.
+The preceding analysis summarizes spectral alignment across datasets.
+We compare the predicted uncertainty profile with residual spectral energy on SolarEnergy.
 The experiment uses the same long-term forecasting protocol as the main benchmark, with input length 168 and prediction length 192.
-The plotted checkpoint is the validation-selected SolarEnergy model used for the main comparison.
+The analysis uses the validation-selected SolarEnergy model from the main comparison.
 
 For each evaluated test batch, we compute the empirical residual spectrum
 \begin{equation}
@@ -125,7 +125,7 @@ The residual-spectrum alignment (RSA) is the Spearman correlation between $\hat{
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figs/real_spectral_uncertainty_solar.pdf}
-    \caption{\textbf{Real-checkpoint spectral uncertainty visualization on SolarEnergy.}
+    \caption{\textbf{Spectral uncertainty and residual energy on SolarEnergy.}
     The black curve shows empirical residual spectral energy, while the blue curve shows the frequency-resolved uncertainty retained by SpecVAE.
     Both curves are normalized after removing the DC component.
     The high residual-spectrum alignment (RSA = 0.986) indicates that SpecVAE assigns larger uncertainty to frequencies where forecast residuals concentrate.}
@@ -134,7 +134,7 @@ The residual-spectrum alignment (RSA) is the Spearman correlation between $\hat{
 
 Figure~\ref{fig:real_spectral_uncertainty_solar} shows that the predicted uncertainty is largest in the low-frequency non-DC region where residual energy is also concentrated, then gradually decreases toward higher frequencies.
 The pattern provides evidence for data-dependent frequency allocation, where the dominant uncertain region depends on the residual spectrum of the dataset.
-In contrast to the controlled synthetic experiment, where uncertainty is constructed around a known high-frequency noise band, the SolarEnergy checkpoint reveals the frequency region where real forecast residuals concentrate.
+The synthetic experiment places uncertainty around a known high-frequency noise band, whereas the SolarEnergy analysis identifies frequencies where forecast residuals concentrate.
 SpecVAE assigns larger uncertainty to the same region, yielding high residual-spectrum alignment.
 Combined with Table~\ref{tab:mechanism_diagnostics}, the visualization shows that SpecVAE's retained uncertainty spectrum adapts to the data-dependent residual spectrum and carries frequency-domain information beyond the aggregate time-domain predictive scale.
 
@@ -288,7 +288,7 @@ Because the decoder itself operates in the time domain, the retained map functio
 We use the Adam optimizer with weight decay $10^{-5}$.
 The dataset-specific learning rates used in the main benchmark are reported in Table~\ref{tab:specvae_best_configs}.
 The learning rate follows a cosine annealing schedule over the training run.
-Training runs for 10 epochs, with checkpoint selection based on validation CRPS.
+Training runs for 10 epochs, with model selection based on validation CRPS.
 The KL weight $\beta$ is set to $10^{-3}$.
 
 \begin{table}[t]
@@ -327,10 +327,10 @@ The table shows that ETTm1, ETTm2, and Solar are relatively insensitive to this 
 \label{appendix:band_mask_sensitivity}
 
 We evaluate how the number of spectral bands and the mask-overlap temperature affect forecasting performance.
-Table~\ref{tab:band_mask_sensitivity} reports a controlled two-dataset study on ETTh1 and Solar, using the dataset-specific patch lengths and learning rates from Table~\ref{tab:specvae_best_configs}, seed 1, 10 training epochs, validation-CRPS checkpoint selection, and 100 test samples.
+Table~\ref{tab:band_mask_sensitivity} reports a two-dataset study on ETTh1 and Solar, using the dataset-specific patch lengths and learning rates from Table~\ref{tab:specvae_best_configs}, seed 1, 10 training epochs, validation-CRPS model selection, and 100 test samples.
 ETTh1 follows the long-horizon setting with prediction length 192, while Solar follows the available Solar-NIPS setting in the implementation with prediction length 24.
 The band-count sweep shows no monotonic benefit from simply increasing $B$: ETTh1 is best or tied around $B=3$--$4$, whereas Solar obtains its best band-count result at $B=5$ but remains in the same performance range for $B=2$--$3$.
-The mask-temperature sweep is similarly dataset dependent: ETTh1 changes only mildly across $\rho\in\{0.5,1.0,2.0\}$, while Solar benefits from a softer mask in this diagnostic run.
+The mask-temperature sweep is similarly dataset dependent: ETTh1 changes only mildly across $\rho\in\{0.5,1.0,2.0\}$, while Solar benefits from a softer mask in this experiment.
 These dataset-dependent optima motivate selecting $B$ and $\rho$ on validation data to control spectral resolution and mask overlap.
 
 \input{tab/tab_band_mask_sensitivity}
@@ -348,7 +348,7 @@ Table~\ref{tab:efficiency_analysis} reports the detailed measurements underlying
 All entries are measured inside the same benchmark framework on ETTh1 with input length 168, prediction length 192, batch size 8, and 20 generated samples for inference.
 The benchmark instantiates each forecasting experiment with the same dataloader configuration and measures the elapsed wall-clock time for one training batch and one validation/inference batch.
 CUDA synchronization is applied around the measured region, and peak allocated GPU memory is recorded separately for training and inference.
-The reported inference time therefore captures the full sampling procedure used by each method under this controlled benchmark, including iterative reverse-diffusion sampling where applicable.
+The reported inference time therefore captures the full sampling procedure used by each method under this shared benchmark, including iterative reverse-diffusion sampling where applicable.
 
 \input{tab/tab_efficiency_analysis}
 
@@ -359,7 +359,7 @@ NsDiff reduces this cost substantially compared with these diffusion baselines, 
 SpecVAE has a moderate parameter count and training cost due to its multi-band spectral encoder/decoder, but its direct generative sampling avoids iterative denoising and yields the fastest measured inference time among the compared methods.
 The measurements support the main-text conclusion that SpecVAE improves forecasting accuracy while providing a favorable inference-time trade-off.
 
-\section{Controlled Synthetic Frequency-Localization Experiment}
+\section{Frequency Localization on Synthetic Data}
 \label{sec:analytical_validation}
 \label{appendix:synthetic_frequency_localization}
 
@@ -367,7 +367,7 @@ The measurements support the main-text conclusion that SpecVAE improves forecast
 \label{appendix:synthetic_motivation}
 
 Real-world datasets do not provide a ground-truth frequency at which predictive uncertainty should concentrate.
-We therefore add a controlled band-limited synthetic experiment to isolate the specific question of whether a model can localize uncertainty in the frequency domain.
+We use band-limited synthetic data to test whether predicted uncertainty localizes the injected noise band.
 The experiment complements the CRPS/QICE/MAE/MSE benchmark with a diagnostic setting where the spectral ground truth is known.
 
 \subsection{Data Generating Process}
@@ -426,7 +426,7 @@ Figure~\ref{fig:synthetic_frequency_localization} visualizes the frequency-local
 SpecVAE achieves a substantially smaller PFE than NsDiff, placing its dominant uncertainty peak much closer to the known target frequency.
 SpecVAE also obtains a much lower SP-MSE, showing that its recovered uncertainty spectrum better matches the ground-truth spectral profile as a whole.
 The high-band energy ratios of the two models are close.
-The similar high-band energy ratios, together with lower PFE and SP-MSE, identify sharper localization within the known narrow noise band as SpecVAE's advantage in this controlled setting.
+The similar high-band energy ratios, together with lower PFE and SP-MSE, identify sharper localization within the known narrow noise band as SpecVAE's advantage in this synthetic setting.
 Accordingly, this experiment evaluates frequency-structure recovery, while aggregate probabilistic calibration is measured by CRPS and QICE in the real-world benchmark.
 
 \section{Limitations}
@@ -437,7 +437,7 @@ SpecVAE adds a frequency-resolved uncertainty spectrum as a diagnostic object wh
 This choice makes the method directly comparable with existing probabilistic forecasters and defines the scope of the frequency-domain analyses.
 
 First, real-world benchmark datasets do not provide ground-truth frequency-wise uncertainty labels.
-We therefore evaluate spectral uncertainty behavior through two complementary routes: a controlled synthetic setting with known frequency structure, and real-checkpoint diagnostics that compare the retained uncertainty spectrum with empirical residual spectral energy.
+We therefore evaluate spectral uncertainty behavior through two complementary routes: a synthetic setting with known frequency structure, and analyses on real data that compare the retained uncertainty spectrum with empirical residual spectral energy.
 These analyses measure whether SpecVAE assigns uncertainty to the frequencies where errors concentrate and whether the dominant uncertain region adapts across datasets.
 They evaluate alignment between the learned uncertainty spectrum and empirical forecast residuals in real data.
 
@@ -459,7 +459,7 @@ SpecVAE partly mitigates this issue by allowing cross-frequency information exch
 Accordingly, the diagonal aggregation is used to form a tractable marginal time-domain predictive distribution, and its calibration is evaluated directly by CRPS and QICE.
 The retained $\sigma(f,t)$ should be interpreted as a frequency-resolved marginal uncertainty diagnostic, not as a full covariance model over spectral bands.
 
-Finally, the empirical evaluation follows a long-horizon probabilistic forecasting protocol on nine public datasets, providing a controlled comparison against strong diffusion-based probabilistic forecasters.
+Finally, the empirical evaluation follows a long-horizon probabilistic forecasting protocol on nine public datasets, providing a comparison against strong diffusion-based probabilistic forecasters.
 The results characterize performance across the domains, uncertainty patterns, and horizon settings represented by these benchmarks.
 Future work can extend the same spectral uncertainty principle to irregular sampling, application-specific risk measures, and broader horizon settings.
 Such extensions would broaden the operating range of frequency-resolved uncertainty modeling.

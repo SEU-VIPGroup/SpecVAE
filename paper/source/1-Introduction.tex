@@ -38,12 +38,12 @@ We also analyze an idealized spectral objective with fixed noise variances to ch
 We evaluate the resulting forecasts on nine real-world long-horizon benchmarks.
 SpecVAE achieves the lowest CRPS and QICE in the main comparison and the lowest MAE and MSE on eight datasets.
 Ablations show that removing band-wise reconstruction or cross-band scale context increases average CRPS and QICE.
-Synthetic tests show improved localization of uncertainty around the known noise band, while real-checkpoint diagnostics show alignment with residual spectral energy.
+Synthetic tests show improved localization of uncertainty around the known noise band, while analyses on real data show alignment with residual spectral energy.
 SpecVAE also has the lowest measured inference latency in the shared ETTh1 benchmark.
 
 Our contributions are as follows:
 \begin{itemize}
     \item We formulate spectral heteroscedasticity and introduce SpecVAE to model coupled, time-varying band-wise uncertainty while retaining a frequency-resolved profile.
     \item We show that predicted variances rescale reconstruction gradients and derive inverse-variance frequency weighting for an idealized spectral objective with fixed variances.
-    \item We show that forecasting gains accompany uncertainty localization in synthetic data and residual-spectrum alignment in real checkpoints, with ablations supporting the role of band-wise supervision and cross-band scale context.
+    \item We show that forecasting gains accompany uncertainty localization in synthetic data and residual-spectrum alignment on real datasets, with ablations supporting the role of band-wise supervision and cross-band scale context.
 \end{itemize}

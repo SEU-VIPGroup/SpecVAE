@@ -71,7 +71,7 @@ We propose \method{}, a variational forecaster that models uncertainty across ad
 The model outputs the predictive distribution used by standard forecasting metrics and keeps frequency-resolved scales for diagnosis.
 Its heteroscedastic objective reweights spectral residuals by learned variance, reducing the effective training influence of high-variance components.
 On nine real-world long-horizon forecasting datasets, \method{} achieves the best CRPS and QICE in the main comparison, and the best MAE and MSE on eight datasets.
-Synthetic and real-checkpoint diagnostics further show that the retained uncertainty spectrum aligns with frequency-localized residual structure.
+Experiments on synthetic and real data show that the retained uncertainty spectrum aligns with frequency-localized residual structure.
 The evidence supports frequency-resolved uncertainty modeling as a useful inductive bias for probabilistic forecasting.
 Code and supplementary material are available at \url{https://github.com/wangyijunlyy/SpecVAE}.
 \end{abstract}

@@ -13,7 +13,7 @@ We evaluate forecasting quality, the contribution of the spectral components, an
 We use nine real-world benchmarks: ETTh1, ETTh2, ETTm1, ETTm2, Electricity (ECL), Exchange (EXG), ILI, Solar, and Traffic~\cite{Zhou2021Informer,Wu2021Autoformer}.
 Following the long-horizon probabilistic protocol of NsDiff~\cite{Ye2025NsDiff}, input length is 168 and prediction length is 192, except for ILI where the prediction length is 36.
 SpecVAE uses three adaptive bands, Adam optimization with weight decay $10^{-5}$, and KL weight $\beta=10^{-3}$.
-Configurations are run with seeds $\{1,2,3\}$ for 10 epochs, selecting checkpoints by validation CRPS.
+Configurations are run with seeds $\{1,2,3\}$ for 10 epochs, selecting the best epoch by validation CRPS.
 Dataset-specific patch lengths and learning rates are selected on the validation split (Supplementary Material~\ref{appendix:training_details}).
 We generate 100 predictive samples for test evaluation.
 
@@ -39,7 +39,7 @@ Thus, the distributional improvements accompany strong predictive means.
 \input{tab/tab_ablation_main}
 
 We ablate the adaptive masks, band-wise reconstruction, latent cross-band attention, scale cross-band context, and band-specific latent projections, and compare against a single-band VAE.
-All variants use the same dataset-specific configuration, splits, training budget, checkpoint selection, and sample count as the full model.
+All variants use the same dataset-specific configuration, splits, training budget, model selection, and sample count as the full model.
 Table~\ref{tab:ablation_main} reports averages over the nine datasets.
 Every tested removal increases CRPS and QICE.
 Removing band-wise reconstruction increases CRPS from 0.2963 to 0.3087, supporting the role of explicit band-level supervision.
@@ -47,12 +47,12 @@ Removing scale cross-band context gives the largest CRPS and QICE increases amon
 This identifies scale interaction as an important component of the uncertainty estimates.
 Full MAE/MSE results and the replacement protocols are in Supplementary Material~\ref{appendix:ablation_protocol}.
 
-\subsection{Spectral Uncertainty Diagnostics}
+\subsection{Spectral Uncertainty Analysis}
 \label{sec:spectral_diagnostics_main}
 
 \input{tab/tab_synthetic_main}
 
-\paragraph{Controlled localization}
+\paragraph{Synthetic frequency localization}
 On band-limited synthetic data, we test whether the retained uncertainty profile localizes a known noise band.
 Peak Frequency Error (PFE) measures the displacement of its dominant peak from the known target, while Spectral Profile MSE (SP-MSE) measures profile mismatch.
 Table~\ref{tab:synthetic_main} shows that SpecVAE reduces PFE from 0.2604 for NsDiff to 0.0052 and SP-MSE from 15615.84 to 1166.37.
@@ -73,29 +73,29 @@ Generation details and the full visualization are in Supplementary Material~\ref
     \label{fig:showcase_etth1_main}
 \end{figure*}
 
-\paragraph{Real-checkpoint alignment}
+\paragraph{Uncertainty allocation on Solar}
 Figure~\ref{fig:real_spectral_main} compares the retained uncertainty profile with empirical residual spectral energy on Solar.
 Their Spearman correlation is 0.986, and both concentrate in the low-frequency non-DC region.
 Together with the high-frequency synthetic case, this shows that the estimated uncertainty allocation adapts to the spectral structure of the data.
-Additional checkpoint diagnostics are in Supplementary Material~\ref{appendix:mechanism_diagnostics} and~\ref{appendix:real_spectral_uncertainty}.
+Additional spectral analyses are in Supplementary Material~\ref{appendix:mechanism_diagnostics} and~\ref{appendix:real_spectral_uncertainty}.
 
 
 \input{tab/tab_checkpoint_main}
 
-\paragraph{Across-dataset diagnostics}
-Table~\ref{tab:checkpoint_main} extends the checkpoint analysis to ETTm2, ECL, Solar, and Traffic.
-For each checkpoint, we average the retained uncertainty profile over forecast times and channels and compare it with the empirical residual power spectrum.
+\paragraph{Alignment across datasets}
+Table~\ref{tab:checkpoint_main} extends the spectral analysis to ETTm2, ECL, Solar, and Traffic.
+For each dataset, we average the retained uncertainty profile over forecast times and channels and compare it with the empirical residual power spectrum.
 Residual-spectrum alignment (RSA) is the Spearman correlation between these profiles across frequencies.
 The reported full-grid RSA ranges from 0.790 on ECL to 0.988 on Solar, with an average of 0.919.
 The Solar value differs slightly from Figure~\ref{fig:real_spectral_main}, which excludes the DC bin before computing its non-DC alignment.
 This comparison distinguishes agreement over the complete spectral profile from agreement among oscillatory components.
 
 RSA and QICE assess different properties: RSA measures spectral agreement with residual energy, whereas QICE measures calibration of the aggregated predictive distribution.
-ECL has the weakest spectral alignment among these checkpoints, while ETTm2 and Solar show close agreement.
+ECL has the weakest spectral alignment among these datasets, while ETTm2 and Solar show close agreement.
 Reporting average RSA alongside CRPS and QICE therefore connects the retained frequency profile with the quality and calibration of the aggregated forecast.
 
 The learned latent cross-band gates range from 0.200 to 0.292, compared with their initialization at 0.1.
-The checkpoints therefore retain nonzero cross-band exchange alongside their band-specific paths.
+SpecVAE therefore retains nonzero cross-band exchange alongside its band-specific paths.
 Together with the component ablations, these results connect the model's predictive gains with an inspectable spectral representation.
 
 \subsection{Qualitative Prediction Intervals}
