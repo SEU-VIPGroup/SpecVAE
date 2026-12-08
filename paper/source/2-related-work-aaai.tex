@@ -6,6 +6,7 @@ DeepAR~\cite{Salinas2020DeepAR} uses autoregressive likelihoods, while DeepState
 TimeGrad~\cite{Rasul2021TimeGrad} generates conditional forecasts through autoregressive diffusion.
 NsDiff~\cite{Ye2025NsDiff} introduces conditional location-scale endpoints and an uncertainty-aware noise schedule to accommodate time-varying variance.
 Among variational forecasters, K$^2$VAE~\cite{Wu2025K2VAE} couples Koopman latent dynamics with Kalman-based uncertainty refinement.
+SpecVAE places the location-scale parameterization within learned spectral bands, making uncertainty allocation across frequencies explicit.
 
 Signal decomposition complements uncertainty parameterization.
 DLinear combines decomposition with linear forecasting~\cite{Zeng2023DLinear}; Autoformer and FEDformer combine it with temporal or spectral processing~\cite{Wu2021Autoformer,zhou2022fedformer}.
@@ -14,12 +15,11 @@ FilterTS~\cite{Wang2025FilterTS} extracts stable and shared components with stat
 DTAF~\cite{Lu2026DTAF} combines temporal stabilization with frequency differencing.
 CloudPredUNet uses patch-wise Fourier correlation for satellite cloud prediction~\cite{he2026cloudpredunet}.
 FreDN~\cite{An2026FreDN} learns complementary sigmoid masks over embedded Fourier coefficients to separate trend and seasonal components, training point forecasts with frequency-domain absolute error.
-SpecVAE uses soft multi-band STFT masks for band-wise probabilistic modeling.
+SpecVAE uses soft multi-band STFT masks with a heteroscedastic reconstruction likelihood, making decomposition support both signal modeling and uncertainty estimation.
 
 Frequency decomposition also supports probabilistic residual modeling.
 FALDA~\cite{Wang2025FALDA} uses amplitude-ranked Fourier coefficients to separate non-stationary, stationary, and noise components.
 Dedicated predictors form the preliminary forecast, and a conditional diffusion branch generates its residual using the historical noise component as conditioning information.
 This design explicitly connects component separation with probabilistic learning.
-Where FALDA assigns residual generation to a diffusion branch, SpecVAE assigns location-scale parameters to every adaptive band and couples the band-wise scale estimates through cross-band context.
-Band-wise historical reconstruction supplies inverse-variance residual weighting, while the future likelihood is evaluated after aggregation.
-The retained frequency profile is a learned-mask attribution of these decoded scales, linking the band-wise parameterization to spectral diagnostics.
+Where FALDA assigns residual generation to a diffusion branch, SpecVAE learns coupled location-scale estimates for each adaptive band.
+Band-wise historical reconstruction and the aggregated future likelihood jointly train these estimates, linking component-level uncertainty learning to the final forecast distribution.
