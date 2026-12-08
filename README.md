@@ -29,7 +29,7 @@ The implementation extends the ProbTS-based [K²VAE framework](https://github.co
 
 ```bash
 git clone https://github.com/decisionintelligence/K2VAE.git
-git clone https://github.com/wangyijunlyy/SpecVAE.git
+git clone https://github.com/SEU-VIPGroup/SpecVAE.git
 python -m pip install ./K2VAE
 python -m pip install -r SpecVAE/requirements.txt
 cd SpecVAE
