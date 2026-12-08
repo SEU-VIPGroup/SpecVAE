@@ -1,0 +1,92 @@
+\RequirePackage{fix-cm}
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{helvet}
+\usepackage{amsmath,amssymb,mathtools}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{bandblue}{RGB}{128,174,211}
+\definecolor{bandorange}{RGB}{255,179,125}
+\definecolor{bandgreen}{RGB}{145,193,133}
+\definecolor{couplingpurple}{RGB}{186,165,212}
+\definecolor{contextred}{RGB}{234,93,84}
+\definecolor{ink}{RGB}{43,47,52}
+\definecolor{muted}{RGB}{123,129,136}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{9.6}{10.2}\selectfont,text=ink,
+ >={Stealth[length=3.2pt,width=2.7pt]},
+ edge/.style={draw=ink,line width=.55pt,->},wire/.style={draw=ink,line width=.55pt},
+ box/.style={draw=muted,line width=.55pt,rounded corners=1.6pt,inner sep=2pt,align=center},
+ context/.style={draw=contextred,line width=.7pt,dashed},
+ title/.style={font=\sffamily\bfseries\fontsize{9.2}{10.2}\selectfont,align=center}]
+\path[use as bounding box] (0,0) rectangle (504,146);
+% Stage containers; Input, Predictive Aggregation, and Forecast have equal height.
+\foreach \a/\b/\cx/\txt in {93/150/121.5/{Adaptive\\Bands},158/212/185/{Variational\\Encoding},239/290/264.5/{Latent\\Projection},297/365/331/{Location--Scale\\Decoding}}{
+ \draw[box,fill=white] (\a,16) rectangle (\b,143);
+ \path[fill=bandblue!18] (\a+.4,117) rectangle (\b-.4,142.6);
+ \draw[draw=muted,line width=.6pt] (\a,117)--(\b,117);
+ \node[title] at (\cx,130) {\txt};
+}
+\foreach \a/\b/\cx/\txt in {0/43/21.5/{Input},384/441/412.5/{Predictive\\Aggregation},450/504/477/{Forecast}}{
+ \draw[box,fill=white] (\a,31) rectangle (\b,117);
+ \path[fill=bandblue!18] (\a+.4,93) rectangle (\b-.4,116.6);
+ \draw[draw=muted,line width=.6pt] (\a,93)--(\b,93);
+ \node[title] at (\cx,105) {\txt};
+}
+% Normalization and STFT operate sequentially before the adaptive masks.
+\node[box,minimum width=36pt,minimum height=17pt,fill=white] (revin) at (67,84) {RevIN};
+\node[box,minimum width=36pt,minimum height=17pt,fill=white] (stft) at (67,58) {STFT};
+\draw[edge] (43,74)--(47,74)|-(revin.west);
+\draw[edge] (revin.south)--(stft.north);
+\draw[edge] (stft.east)--(93,58);
+\node at (21.5,84) {$\boldsymbol{\mathcal X}$};
+\draw[ink,line width=.6pt] plot[domain=0:36,samples=100] ({3+\x},{60+5*sin(\x*24)+2*sin(\x*83)});
+\draw[ink!75,line width=.55pt] plot[domain=0:36,samples=100] ({3+\x},{45+4*sin(\x*24+25)+2*sin(\x*75)});
+% Mask profiles are schematic, as stated in the caption.
+\node at (121.5,104) {$\mathbf M^{(b)}(f)$};
+\draw[->,draw=muted,line width=.6pt] (100,48)--(145,48);
+\draw[->,draw=muted,line width=.6pt] (100,48)--(100,89);
+\draw[bandblue,line width=1pt] plot coordinates {(100.000,82.388) (100.729,82.224) (101.458,82.017) (102.186,81.757) (102.915,81.430) (103.644,81.024) (104.373,80.520) (105.102,79.900) (105.831,79.144) (106.559,78.233) (107.288,77.148) (108.017,75.876) (108.746,74.411) (109.475,72.761) (110.203,70.944) (110.932,68.994) (111.661,66.959) (112.390,64.897) (113.119,62.867) (113.847,60.925) (114.576,59.118) (115.305,57.480) (116.034,56.029) (116.763,54.771) (117.492,53.698) (118.220,52.798) (118.949,52.052) (119.678,51.441) (120.407,50.945) (121.136,50.544) (121.864,50.223) (122.593,49.967) (123.322,49.763) (124.051,49.601) (124.780,49.474) (125.508,49.373) (126.237,49.293) (126.966,49.230) (127.695,49.181) (128.424,49.142) (129.153,49.111) (129.881,49.087) (130.610,49.069) (131.339,49.054) (132.068,49.042) (132.797,49.033) (133.525,49.026) (134.254,49.020) (134.983,49.016) (135.712,49.013) (136.441,49.010) (137.169,49.008) (137.898,49.006) (138.627,49.005) (139.356,49.004) (140.085,49.003) (140.814,49.002) (141.542,49.002) (142.271,49.001) (143.000,49.001)};
+\draw[bandorange,line width=1pt] plot coordinates {(100.000,49.001) (100.729,49.001) (101.458,49.002) (102.186,49.004) (102.915,49.008) (103.644,49.014) (104.373,49.025) (105.102,49.043) (105.831,49.073) (106.559,49.121) (107.288,49.195) (108.017,49.307) (108.746,49.475) (109.475,49.717) (110.203,50.061) (110.932,50.536) (111.661,51.176) (112.390,52.015) (113.119,53.090) (113.847,54.428) (114.576,56.050) (115.305,57.960) (116.034,60.144) (116.763,62.562) (117.492,65.150) (118.220,67.821) (118.949,70.463) (119.678,72.950) (120.407,75.153) (121.136,76.946) (121.864,78.221) (122.593,78.899) (123.322,78.937) (124.051,78.331) (124.780,77.122) (125.508,75.385) (126.237,73.223) (126.966,70.762) (127.695,68.132) (128.424,65.459) (129.153,62.855) (129.881,60.414) (130.610,58.201) (131.339,56.258) (132.068,54.602) (132.797,53.231) (133.525,52.128) (134.254,51.262) (134.983,50.601) (135.712,50.109) (136.441,49.752) (137.169,49.498) (137.898,49.323) (138.627,49.205) (139.356,49.128) (140.085,49.078) (140.814,49.046) (141.542,49.027) (142.271,49.015) (143.000,49.009)};
+\draw[bandgreen,line width=1pt] plot coordinates {(100.000,49.001) (100.729,49.001) (101.458,49.001) (102.186,49.001) (102.915,49.002) (103.644,49.002) (104.373,49.002) (105.102,49.003) (105.831,49.004) (106.559,49.005) (107.288,49.006) (108.017,49.008) (108.746,49.010) (109.475,49.013) (110.203,49.017) (110.932,49.022) (111.661,49.028) (112.390,49.035) (113.119,49.045) (113.847,49.057) (114.576,49.073) (115.305,49.093) (116.034,49.119) (116.763,49.151) (117.492,49.192) (118.220,49.245) (118.949,49.311) (119.678,49.396) (120.407,49.503) (121.136,49.639) (121.864,49.811) (122.593,50.027) (123.322,50.299) (124.051,50.639) (124.780,51.062) (125.508,51.586) (126.237,52.229) (126.966,53.013) (127.695,53.955) (128.424,55.075) (129.153,56.382) (129.881,57.882) (130.610,59.566) (131.339,61.410) (132.068,63.380) (132.797,65.424) (133.525,67.485) (134.254,69.503) (134.983,71.423) (135.712,73.200) (136.441,74.804) (137.169,76.219) (137.898,77.443) (138.627,78.482) (139.356,79.352) (140.085,80.071) (140.814,80.659) (141.542,81.136) (142.271,81.521) (143.000,81.829)};
+\node at (143,38) {$f$};
+\node at (121.5,29) {iSTFT};
+% Band-specific posteriors, gated latent attention, and temporal projections.
+\node[box,fill=couplingpurple!55,minimum width=15pt,minimum height=83pt] (attn) at (224,67) {};
+\node[rotate=90] at (224,67) {Latent attention};
+\node at (224,114) {$\alpha$};
+\foreach \b/\y/\c/\name in {1/96/bandblue/low,2/65/bandorange/middle,3/34/bandgreen/high}{
+ \node[font=\sffamily\fontsize{9.6}{10.2}\selectfont] at (185,\y+13) {\name};
+ \node[box,fill=\c!45,minimum width=40pt,minimum height=15pt] (enc\b) at (185,\y) {$q_\phi^{(\b)}$};
+ \draw[edge,draw=\c!70!black] (150,\y)--(enc\b.west);
+ \draw[edge] (enc\b.east)--(216.5,\y);
+ \node[box,fill=\c!25,minimum width=39pt,minimum height=17pt] (proj\b) at (264.5,\y) {$\mathrm{Proj}^{(\b)}$};
+ \draw[edge] (231.5,\y)--(proj\b.west);
+ % Two decoder heads per band; only scale heads exchange scale context.
+ \node[box,fill=\c!50,minimum width=53pt,minimum height=13pt,inner sep=1pt] (mu\b) at (332,\y+5) {MLP $\to\boldsymbol\mu_t^{(\b)}$};
+ \node[box,fill=\c!50,minimum width=53pt,minimum height=13pt,inner sep=1pt] (sig\b) at (332,\y-10) {GRU $\to\boldsymbol\sigma_t^{(\b)}$};
+ \draw[wire] (proj\b.east)--(293,\y);
+ \draw[edge] (293,\y)|-(mu\b.west);
+ \draw[edge] (293,\y)|-(sig\b.west);
+ \draw[wire] (mu\b.east)--(371,\y+5);
+ \draw[wire] (sig\b.east)--(377,\y-10);
+ \draw[context,<->] (301,\y-10)--(sig\b.west);
+}
+\draw[context] (301,24)--(301,86);
+\node[text=contextred!70!black] at (331,8) {Cross-band scale context};
+\draw[wire] (371,39)--(371,101);
+\draw[wire] (377,24)--(377,86);
+% Two straight inputs enter the predictive aggregation module.
+\draw[edge] (371,79)--(384,79);
+\draw[edge] (377,51)--(384,51);
+\fill[ink] (371,79) circle(1pt);\fill[ink] (377,51) circle(1pt);
+\node[font=\fontsize{14}{15}\selectfont] at (412.5,67) {$\displaystyle\sum_b$};
+\node at (412.5,45) {$\mathrm{RevIN}^{-1}$};
+\draw[edge] (441,65)--(450,65);
+\node at (477,82) {$\boldsymbol\mu_t\pm\boldsymbol\sigma_t$};
+\draw[draw=muted,line width=.6pt,dashed] (466,32)--(466,75);
+\draw[ink,line width=.6pt] plot[domain=0:13,samples=45] ({452+\x},{57+5*sin(\x*50)});
+\path[fill=contextred!25] plot[domain=0:34,samples=70] ({466+\x},{57+5*sin(\x*30)+3+.12*\x}) -- plot[domain=34:0,samples=70] ({466+\x},{57+5*sin(\x*30)-3-.12*\x}) -- cycle;
+\draw[contextred,line width=.9pt] plot[domain=0:34,samples=70] ({466+\x},{57+5*sin(\x*30)});
+\end{tikzpicture}
+\end{document}

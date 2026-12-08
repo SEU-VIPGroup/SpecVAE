@@ -10,7 +10,7 @@ School of Computer Science and Engineering, Southeast University; Department of 
 
 [Read the camera-ready paper](paper/SpecVAE_AAAI2027.pdf) ([LaTeX source](paper/source)). The paper has 7 content pages and 9 pages including acknowledgments and references. Its experiments report the main comparison, component ablations, synthetic frequency localization, alignment with residual spectra, qualitative ETTh1 prediction intervals, and efficiency.
 
-The method diagram is available as a [vector PDF](paper/source/figs/SpecVAE_method_vector.pdf) with [editable TikZ source](paper/source/figs/SpecVAE_method_vector.tex). The introductory uncertainty illustration uses the same palette and has a [reproducible plotting script](paper/source/figs/plot_spectral_motivation.py).
+The method diagram is available as a [vector PDF](paper/source/figs/main/SpecVAE_method_vector.pdf) with [editable TikZ source](paper/source/figs/main/SpecVAE_method_vector.tex). The introductory uncertainty illustration uses the same palette and has a [reproducible plotting script](paper/source/figs/main/plot_spectral_motivation.py).
 
 [Read or download the technical appendix](supplementary/SpecVAE_Appendix.pdf) ([LaTeX source](supplementary/source)). Supplementary Material E contains the reconstruction-gradient derivation, idealized fixed-variance spectral analysis, and covariance aggregation analysis. Full auxiliary experiment tables and qualitative interval showcases remain in their corresponding appendix sections.
 

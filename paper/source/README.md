@@ -12,10 +12,10 @@ The main experiments include the nine-dataset comparison, component ablations, f
 
 `SpecVAE_AAAI2027_Appendix_labels.aux` is an intentional build dependency containing the supplementary labels imported through `xr`. It is supplied so supplementary references resolve without first building the separate appendix document.
 
-The method figure is supplied as `figs/SpecVAE_method_vector.pdf`, with editable TikZ source in `figs/SpecVAE_method_vector.tex`. Its caption is shared with the paper through `figs/SpecVAE_method_vector_caption.tex`. To regenerate the vector PDF with the manuscript-compatible LaTeX mathematics:
+The method figure is supplied as `figs/main/SpecVAE_method_vector.pdf`, with editable TikZ source in `figs/main/SpecVAE_method_vector.tex`. Its caption is shared with the paper through `figs/SpecVAE_method_vector_caption.tex`. To regenerate the vector PDF with the manuscript-compatible LaTeX mathematics:
 
 ```bash
-cd figs
+cd figs/main
 pdflatex -interaction=nonstopmode -halt-on-error SpecVAE_method_vector.tex
 ```
 
@@ -23,13 +23,21 @@ Figure 1 uses the same blue/orange/green band colors as the method diagram. Its 
 
 ```bash
 python -m pip install numpy matplotlib
-python figs/plot_spectral_motivation.py
+python figs/main/plot_spectral_motivation.py
 ```
 
 The script exports `spectral_motivation.pdf`, `.svg`, and `.png` beside itself; the curves are illustrative, not experimental measurements.
 
-Figure 5 uses the shared diagram palette, with SpecVAE in red. Its original CRPS/MSE values, benchmark times, label positions, and logarithmic bubble-area mapping are preserved. Regenerate it with NumPy and Matplotlib:
+Figure 5 uses the shared diagram palette, with SpecVAE in red. Its original CRPS/MSE values, benchmark times, and logarithmic bubble-area mapping are preserved; labels use at least 9pt at the embedded size. Regenerate it with NumPy and Matplotlib:
 
 ```bash
-python figs/plot_inference_time_bubble.py --output-dir figs
+python figs/main/plot_inference_time_bubble.py
 ```
+
+Figure 4 is regenerated from the saved ETTh1 window without running inference:
+
+```bash
+python figs/main/plot_showcase_etth1.py
+```
+
+The original context, targets, predicted means, and 95% interval endpoints are stored in `figs/main/showcase_etth1_data.json`.
