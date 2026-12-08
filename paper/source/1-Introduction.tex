@@ -14,9 +14,9 @@ An aggregate temporal scale $\sigma_t$ summarizes the combined uncertainty but l
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/main/spectral_motivation.pdf}
-\caption{Temporal vs.\ spectral uncertainty modeling.
-For a mixed-frequency signal, a time-domain scale $\sigma_t$ summarizes aggregate uncertainty without explicitly allocating it to low-, mid-, and high-frequency components.
-SpecVAE retains frequency-resolved scales $\sigma(f,t)$ derived from band-wise uncertainty estimates, making this allocation explicit.}
+\caption{Distinct band allocations with the same temporal scale.
+Schematic cases A and B emphasize low- and high-frequency variance, respectively, yet yield identical $\sigma_t$ under diagonal aggregation.
+Band-wise scales retain the distinction.}
 \label{fig:motivation}
 \end{figure}
 
