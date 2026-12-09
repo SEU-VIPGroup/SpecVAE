@@ -6,6 +6,8 @@ Implementation and supplementary material for **Beyond Temporal Heteroscedastici
 
 School of Computer Science and Engineering, Southeast University; Department of Fundamental and Applied Mathematics, Francisk Skorina Gomel State University.
 
+Xiu-Shen Wei is also affiliated with the Key Laboratory of New Generation Artificial Intelligence Technology and Its Interdisciplinary Applications (Southeast University), Ministry of Education, Nanjing, China.
+
 ## Paper and supplementary material
 
 [Read the camera-ready paper](paper/SpecVAE_AAAI2027.pdf) ([LaTeX source](paper/source)). The paper has 7 content pages and 9 pages including acknowledgments and references. Its experiments report the main comparison, component ablations, synthetic frequency localization, alignment with residual spectra, qualitative ETTh1 prediction intervals, and efficiency.

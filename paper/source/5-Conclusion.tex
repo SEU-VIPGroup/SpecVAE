@@ -1,11 +1,9 @@
 \section{Conclusions}
 \label{sec:conclusion}
 
-We introduced SpecVAE, a probabilistic forecaster that models time-varying aleatoric uncertainty through coupled location-scale estimates across learned spectral bands.
-The model combines adaptive spectral decomposition, band-wise latent projections, cross-band coupling, and a band-wise location-scale decoder, retaining frequency-resolved uncertainty while producing a standard predictive distribution for evaluation.
-Across real-world benchmarks, ablations, and a synthetic study, frequency-aware uncertainty modeling improved probabilistic forecasts, achieved the lowest point errors on eight of nine datasets, and localized uncertainty in the relevant spectral region.
-These findings point to two practical takeaways.
-First, band-wise scales guide historical reconstruction: heteroscedastic Gaussian weighting reduces the influence of high-variance residuals on the corresponding mean gradients.
-Second, predictive aggregation connects the band-wise estimates to a time-domain forecast whose accuracy and calibration are evaluated with CRPS, QICE, MAE, and MSE under a shared benchmark protocol.
-SpecVAE connects component-level uncertainty learning with aggregate forecasting through channel-shared spectral masks, coupled band-wise decoders, and diagonal variance aggregation (Supplementary Material~\ref{appendix:limitations}).
-The resulting forecasts combine an inspectable uncertainty allocation with efficient one-shot sampling; richer covariance modeling and time-adaptive spectral partitions are directions for future work.
+SpecVAE models time-varying uncertainty through coupled location-scale estimates across learned spectral bands, retaining a frequency-resolved profile while synthesizing a time-domain predictive distribution.
+Across nine benchmarks, it achieves the lowest CRPS and QICE in the main comparison and the lowest point errors on eight datasets.
+Ablations support band-wise reconstruction and scale context, while synthetic and real-data analyses connect the retained profile with residual spectral structure.
+The reconstruction analysis explains how band-wise variances rescale mean gradients, connecting historical supervision to the learned uncertainty estimates.
+The model combines this inspectable allocation with efficient one-shot sampling.
+Richer covariance modeling and time-adaptive spectral partitions remain directions for future work (Supplementary Material~\ref{appendix:limitations}).

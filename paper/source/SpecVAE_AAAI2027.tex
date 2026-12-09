@@ -50,12 +50,14 @@
 \author{
 Yijun Wang\textsuperscript{\rm 1},
 Larysa Marchanka\textsuperscript{\rm 2},
-Xiu-Shen Wei\textsuperscript{\rm 1}\corresponding
+Xiu-Shen Wei\textsuperscript{\rm 1,3}\corresponding
 }
 \affiliations{
 \textsuperscript{\rm 1}School of Computer Science and Engineering, Southeast University, Nanjing, China\\
 \textsuperscript{\rm 2}Department of Fundamental and Applied Mathematics,\\
 Francisk Skorina Gomel State University, Gomel, Belarus\\
+\textsuperscript{\rm 3}Key Laboratory of New Generation Artificial Intelligence Technology and Its Interdisciplinary\\
+Applications (Southeast University), Ministry of Education, Nanjing, China\\
 wang-yj@seu.edu.cn, lmarchenko@gsu.by, weixs@seu.edu.cn
 }
 
@@ -73,7 +75,7 @@ Its heteroscedastic objective reweights spectral residuals by learned variance, 
 On nine real-world long-horizon forecasting datasets, \method{} achieves the best CRPS and QICE in the main comparison, and the best MAE and MSE on eight datasets.
 Experiments on synthetic and real data show that the retained uncertainty spectrum aligns with frequency-localized residual structure.
 The evidence supports frequency-resolved uncertainty modeling as a useful inductive bias for probabilistic forecasting.
-Code and supplementary material are available at \url{https://github.com/SEU-VIPGroup/SpecVAE}.
+Code and supplementary material are available at \url{https://github.com/SEU-VIPGroup/SpecVAE}.\footnote{This work was supported by National Natural Science Foundation of China under Grant (62522602, 62272231), Basic Research Program of Jiangsu under Grant (BK20250073), the Fundamental Research Funds for the Central Universities (4009002401, 2242025K30024), and the Big Data Computing Center of Southeast University.}
 \end{abstract}
 
 \input{1-Introduction}
@@ -81,9 +83,6 @@ Code and supplementary material are available at \url{https://github.com/SEU-VIP
 \input{3-Method}
 \input{4-Experiments}
 \input{5-Conclusion}
-
-\section*{Acknowledgments}
-This research work is supported by the Big Data Computing Center of Southeast University.
 
 \bibliography{example_paper}
 
