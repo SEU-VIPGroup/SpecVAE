@@ -30,6 +30,13 @@
 }
 
 \newcommand{\method}{SpecVAE}
+% Use the standard title-note mechanism; omit note text during title measurement.
+\newcommand{\correspondingauthornote}{%
+  \ifx\thanks\relax\else
+    \thanks{Corresponding author.\par\noindent This work was supported by National Natural Science Foundation of China under Grant (62522602, 62272231), Basic Research Program of Jiangsu under Grant (BK20250073), the Fundamental Research Funds for the Central Universities (4009002401, 2242025K30024), and the Big Data Computing Center of Southeast University.}%
+  \fi
+}
+
 \newcommand{\cmark}{\ding{51}}
 \newcommand{\xmark}{\ding{55}}
 
@@ -50,7 +57,7 @@
 \author{
 Yijun Wang\textsuperscript{\rm 1},
 Larysa Marchanka\textsuperscript{\rm 2},
-Xiu-Shen Wei\textsuperscript{\rm 1,3}\corresponding
+Xiu-Shen Wei\textsuperscript{\rm 1,3}\correspondingauthornote
 }
 \affiliations{
 \textsuperscript{\rm 1}School of Computer Science and Engineering, Southeast University, Nanjing, China\\
@@ -66,16 +73,13 @@ wang-yj@seu.edu.cn, lmarchenko@gsu.by, weixs@seu.edu.cn
 \maketitle
 
 \begin{abstract}
-Probabilistic time series forecasting usually represents aleatoric uncertainty through time-domain samples, quantiles, or a single scale at each prediction step.
-This representation overlooks spectral heteroscedasticity, where trends, seasonal components, and high-frequency fluctuations can have different noise profiles.
-We propose \method{}, a variational forecaster that models uncertainty across adaptive spectral bands.
-\method{} combines learnable spectral decomposition, band-wise latent projections, cross-band uncertainty coupling, and a band-wise location-scale decoder.
-The model outputs the predictive distribution used by standard forecasting metrics and keeps frequency-resolved scales for diagnosis.
-Its heteroscedastic objective reweights spectral residuals by learned variance, reducing the effective training influence of high-variance components.
-On nine real-world long-horizon forecasting datasets, \method{} achieves the best CRPS and QICE in the main comparison, and the best MAE and MSE on eight datasets.
-Experiments on synthetic and real data show that the retained uncertainty spectrum aligns with frequency-localized residual structure.
-The evidence supports frequency-resolved uncertainty modeling as a useful inductive bias for probabilistic forecasting.
-Code and supplementary material are available at \url{https://github.com/SEU-VIPGroup/SpecVAE}.\footnote{This work was supported by National Natural Science Foundation of China under Grant (62522602, 62272231), Basic Research Program of Jiangsu under Grant (BK20250073), the Fundamental Research Funds for the Central Universities (4009002401, 2242025K30024), and the Big Data Computing Center of Southeast University.}
+Probabilistic time series forecasting estimates the distribution of future observations to support decisions under uncertainty.
+However, real-world sequences exhibit spectral heteroscedasticity, with unequal noise levels across trends, seasonal cycles, and rapid fluctuations that conflict with a frequency-homogeneous noise assumption.
+To address this mismatch, we treat uncertainty as a time-varying property of each spectral component and use its estimated scale to guide reconstruction.
+\method{}, a variational forecaster, uses adaptive spectral masks to separate components, variational encoders and band-specific projections to model their evolution, cross-band interactions to exchange information, and location-scale decoders to estimate band-wise means and scales for predictive aggregation.
+On nine real-world benchmarks, \method{} achieves the lowest CRPS and QICE in the main comparison and the lowest MAE and MSE on eight datasets, while synthetic and real-data analyses connect its uncertainty allocation to frequency-localized noise and residual energy.
+These findings show that learning uncertainty across spectral components can improve aggregate forecasting quality while making the learned uncertainty allocation explicit.
+Code and supplementary material are available at \url{https://github.com/SEU-VIPGroup/SpecVAE}.
 \end{abstract}
 
 \input{1-Introduction}
