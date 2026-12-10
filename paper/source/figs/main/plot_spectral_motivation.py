@@ -42,7 +42,7 @@ def main():
     fig = plt.figure(figsize=(3.3125, 1.80))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set(xlim=(0, 238.5), ylim=(0, 129.6)); ax.axis('off')
-    ax.text(119.25, 122.5, r'\textbf{Same mean and 95\% interval}',
+    ax.text(119.25, 122.5, r'\textbf{Same mean and interval}',
             ha='center', va='center', fontsize=9.5)
     for case, (left, color, label) in enumerate([
         (8, BLUE, r'A: Slow variation'),
