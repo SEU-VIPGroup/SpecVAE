@@ -76,7 +76,7 @@ wang-yj@seu.edu.cn, lmarchenko@gsu.by, weixs@seu.edu.cn
 Probabilistic time series forecasting estimates the distribution of future observations to support decisions under uncertainty.
 However, real-world sequences exhibit spectral heteroscedasticity, with unequal noise levels across trends, seasonal cycles, and rapid fluctuations that conflict with a frequency-homogeneous noise assumption.
 To address this mismatch, we treat uncertainty as a time-varying property of each spectral component and use its estimated scale to guide reconstruction.
-\method{}, a variational forecaster, uses adaptive spectral masks to separate components, variational encoders and band-specific projections to model their evolution, cross-band interactions to exchange information, and location-scale decoders to estimate band-wise means and scales for predictive aggregation.
+Specifically, \method{}, a variational forecaster, uses adaptive spectral masks to separate components, variational encoders and band-specific projections to model their evolution, cross-band interactions to exchange information, and location-scale decoders to estimate band-wise means and scales for predictive aggregation.
 On nine real-world benchmarks, \method{} achieves the lowest CRPS and QICE in the main comparison and the lowest MAE and MSE on eight datasets, while synthetic and real-data analyses connect its uncertainty allocation to frequency-localized noise and residual energy.
 These findings show that learning uncertainty across spectral components can improve aggregate forecasting quality while making the learned uncertainty allocation explicit.
 Code and supplementary material are available at \url{https://github.com/SEU-VIPGroup/SpecVAE}.
