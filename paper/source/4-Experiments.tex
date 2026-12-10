@@ -121,7 +121,10 @@ The additional ETTh2, ETTm1, ETTm2, and ECL windows are provided in Supplementar
 
 For input length 168 and horizon 192, SpecVAE takes 150.53\,ms per inference batch, compared with 921.58\,ms for NsDiff under the shared setting in Figure~\ref{fig:inference_time_bubble}.
 SpecVAE achieves the lowest measured latency, CRPS, and MSE.
-One-shot VAE generation uses a single pass, avoiding the repeated denoising that can make even smaller diffusion models slower.
+The latency difference reflects the sampling procedure as well as model size.
+SpecVAE decodes the complete horizon for each latent draw, whereas diffusion sampling repeatedly evaluates a denoiser.
+A smaller parameter count can therefore coexist with slower forecasting when generation requires many sequential updates.
+This explains why the latency ranking differs from the parameter-count ranking in Supplementary Material~\ref{appendix:efficiency_details}.
 SpecVAE's training batch takes longer than NsDiff's, so the computational gain concerns inference.
 These timings use 20 samples, while the main quality evaluation uses 100.
-Full measurements are in Supplementary Material~\ref{appendix:efficiency_details}.
+SpecVAE also uses less inference memory than NsDiff, while TimeGrad and TimeDiff require less memory than SpecVAE under this setting.

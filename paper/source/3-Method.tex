@@ -14,10 +14,7 @@
 
 We consider multivariate time series forecasting.
 Let $\mathcal{X} = \{\mathbf{x}_t\}_{t=1}^L$ denote a historical look-back window of length $L$, where $\mathbf{x}_t \in \mathbb{R}^C$ contains $C$ observed variables at time step $t$.
-The objective is to model the conditional predictive distribution of the future horizon $\mathcal{Y} = \{\mathbf{x}_t\}_{t=L+1}^{L+H}$:
-\begin{equation}
-    p_\theta(\mathcal{Y} | \mathcal{X}).
-\end{equation}
+The objective is to model $p_\theta(\mathcal{Y} | \mathcal{X})$, the conditional predictive distribution of the future horizon $\mathcal{Y} = \{\mathbf{x}_t\}_{t=L+1}^{L+H}$.
 
 Real-world time series admit a natural spectral decomposition: $\mathbf{x}_t = \sum_{b=1}^{B} \mathbf{x}_t^{(b)}$, where each $\mathbf{x}_t^{(b)}$ corresponds to the contribution from frequency band $b$.
 Uncertainty varies across these bands: each band $b$ carries its own time-varying uncertainty $\sigma_t^{(b)}$.
@@ -55,13 +52,13 @@ To retain local temporal variation during frequency separation, we apply the Sho
 where $\mathbf{w}_\theta$ is a parameterized window function and $c$ indexes variables.
 The window is initialized from a Hann window, parameterized as $\mathbf{w}_\theta[n]=\mathrm{Softplus}(\mathbf{u}_\theta[n])+\epsilon_w$, and shared by STFT and iSTFT; this positive, shared window satisfies the nonzero overlap-add (NOLA) condition required by normalized iSTFT on covered samples.
 To obtain an additive partition, we normalize learnable frequency-bin logits into soft spectral masks $\{\mathbf{M}^{(b)}\}_{b=1}^{B}$:
-\begin{gather}
+\begin{equation}
     \mathbf{M}^{(b)}(f) =
     \frac{\exp(a^{(b)}_\theta(f)/\rho)}
-    {\sum_{j=1}^{B}\exp(a^{(j)}_\theta(f)/\rho)}, \\
-    \sum_{b=1}^{B}\mathbf{M}^{(b)}(f)=1.
-\end{gather}
+    {\sum_{j=1}^{B}\exp(a^{(j)}_\theta(f)/\rho)},
+\end{equation}
 where $a^{(b)}_\theta$ is a learnable mask logit and $\rho$ is a temperature parameter.
+The masks satisfy $\sum_{b=1}^{B}\mathbf{M}^{(b)}(f)=1$ at every frequency.
 Each adaptive band is obtained by softly assigning the time-frequency coefficients:
 \begin{equation}
     \mathbf{S}^{(b)}_c(f, \tau) = \mathbf{M}^{(b)}(f) \odot \mathbf{S}_c(f, \tau),
@@ -121,11 +118,7 @@ Location-scale decoding converts latent states into signal contributions and the
 The same dual-head decoder reconstructs each historical band from $\hat{\mathbf{Z}}^{(b)}_{past}$ and predicts its future contribution from $\mathbf{Z}^{(b)}_{future}$.
 
 \paragraph{Location Head}
-To estimate each band's predictable signal contribution, a band-specific MLP maps its latent states to a conditional mean:
-\begin{equation}
-    \boldsymbol{\mu}^{(b)} = \mathrm{MLP}_\mu^{(b)}(\mathbf{Z}^{(b)}),
-\end{equation}
-where $\mathbf{Z}^{(b)}$ refers to either past or future latent states.
+To estimate each band's predictable signal contribution, a band-specific MLP produces the conditional mean $\boldsymbol{\mu}^{(b)} = \mathrm{MLP}_\mu^{(b)}(\mathbf{Z}^{(b)})$, where $\mathbf{Z}^{(b)}$ refers to either past or future latent states.
 
 \paragraph{Scale Head with Cross-Band Context}
 Scale decoding tracks persistent volatility within each band and uses the other bands' volatility as context.
@@ -157,6 +150,11 @@ The predictive mean and variance are aggregated as
 \end{align}
 We use a diagonal approximation to aggregate band variances.
 The covariance decomposition and conditions for exact aggregation are provided in Supplementary Material~\ref{appendix:variance_aggregation}.
+
+At inference, we draw latent states from each band's posterior, apply the cross-band update and horizon projection, and decode the band-wise means and scales.
+After aggregation, Gaussian noise scaled by $\boldsymbol{\sigma}_t$ is added to $\boldsymbol{\mu}_t$ to obtain a forecast trajectory.
+Repeating this procedure produces an ensemble that includes both latent trajectory variation and conditional observation variability.
+
 To inspect how predicted uncertainty is allocated across frequencies, we retain a mask-weighted profile alongside the aggregate predictive scale:
 \begin{equation}
     \boldsymbol{\sigma}^2(f, t) \triangleq \sum_{b=1}^{B} \mathbf{M}^{(b)}(f)\boldsymbol{\sigma}^{(b)2}_t,
@@ -188,6 +186,8 @@ For band $b$ and a target sequence $\mathbf{u}^{(b)}$ of length $T$:
     \mathcal{L}^{(b)}_{\mathrm{NLL}}(\mathbf{u}^{(b)}) = \frac{1}{TC} \sum_{t,c} \left( \log \boldsymbol{\sigma}^{(b)}_{t,c} + \frac{(\mathbf{u}^{(b)}_{t,c} - \boldsymbol{\mu}^{(b)}_{t,c})^2}{2\boldsymbol{\sigma}^{(b)2}_{t,c}} \right).
     \label{eq:band_nll}
 \end{equation}
+The squared residual term weights mean errors by the current variance, while the log-scale term penalizes increasing that variance.
+Optimizing them together ties the estimated scale to reconstruction difficulty within each band.
 The future prediction term uses the same Gaussian NLL on the aggregated output:
 \begin{equation}
     \mathcal{L}_{pred}
