@@ -33,15 +33,18 @@ where $\sigma^{(b_1)}_t \neq \sigma^{(b_2)}_t$ for at least some bands $b_1 \neq
 
 \subsection{SpecVAE Framework}
 
-SpecVAE models frequency-dependent uncertainty through adaptive bands, band-specific latent projections, and cross-band interactions.
-As depicted in Figure~\ref{fig:architecture}, SpecVAE consists of four modules: (1) adaptive spectral decomposition, which learns soft spectral masks over the input time-frequency representation; (2) band-wise variational encoding, which maps each adaptive band to an independent latent space; (3) band-wise latent projection, which maps each band's past latent states to the future horizon; and (4) a band-wise location-scale decoder, which produces band-wise means and scales and aggregates all adaptive bands into the future predictive distribution.
+SpecVAE learns component dynamics and uncertainty through four modules (Figure~\ref{fig:architecture}).
+Spectral decomposition separates components for band-wise modeling.
+Variational encoding represents alternative trajectories within each band and exchanges information across bands.
+Latent projection extends these representations to the forecast horizon.
+Location-scale decoding estimates each band's signal contribution and observation variability, then aggregates them into a time-domain predictive distribution.
 
 
 \subsubsection{Learnable Spectral Decomposition}
 \label{subsec:spectral_decomp}
 
-Fixed frequency cutoffs can split structures that extend across neighboring bins.
-We learn soft spectral masks so the passbands adapt to the data while preserving additive reconstruction.
+Spectral decomposition separates frequency components so their dynamics and uncertainty can be modeled individually.
+We learn soft spectral masks to adapt band boundaries to the data while preserving additive reconstruction.
 To mitigate changes in level and scale, we first apply Reversible Instance Normalization (RevIN)~\cite{Kim2022RevIN}.
 The normalized input $\tilde{\mathcal{X}} \in \mathbb{R}^{L \times C}$ is then decomposed into $B$ adaptive spectral bands.
 
@@ -78,9 +81,9 @@ Temporal variation is represented by the STFT coefficients, band-specific latent
 
 \subsubsection{Band-wise Variational Encoding}
 
-To generate alternative trajectories consistent with each band's history, we place a variational distribution over its latent states.
-Sampling this distribution allows variation between decoded trajectories, while the decoder scale specifies observation variability conditional on a latent realization.
-Band-specific posteriors keep these alternatives tied to their source components.
+Variational encoding represents multiple plausible trajectories for each band while preserving their component identity.
+We place a variational distribution over historical latent states; sampling it produces alternative decoded trajectories.
+The decoder scale describes observation variability conditional on each latent realization.
 
 For each band, we first segment $\tilde{\mathcal{X}}^{(b)}$ into $N$ non-overlapping patches $\boldsymbol{\mathcal{P}}^{(b)} \in \mathbb{R}^{N \times P \times C}$, where $P$ is the patch length.
 A band-specific encoder $E_\phi^{(b)}$ maps these patches to a stochastic latent representation:
@@ -90,8 +93,8 @@ A band-specific encoder $E_\phi^{(b)}$ maps these patches to a stochastic latent
 where $(\boldsymbol{\mu}_z^{(b)}, \boldsymbol{\sigma}_z^{(b)}) = E_\phi^{(b)}(\boldsymbol{\mathcal{P}}^{(b)})$.
 Sampling is performed via the reparameterization trick~\cite{Kingma2014VAE}: $\mathbf{Z}^{(b)}_{past} = \boldsymbol{\mu}_z^{(b)} + \boldsymbol{\epsilon} \odot \boldsymbol{\sigma}_z^{(b)}$, $\boldsymbol{\epsilon} \sim \mathcal{N}(0, \mathbf{I})$.
 
-Band trajectories can share temporal structure across frequencies.
-Gated cross-band attention exchanges latent features before projection, giving each band access to the other bands' representations while retaining its own state:
+Cross-band latent attention supplies each band's projection with temporal information from the other bands.
+A gated residual connection combines this context with the band's own latent state:
 \begin{equation}
     \hat{\mathbf{Z}}^{(b)}_{past} = \mathbf{Z}^{(b)}_{past} + \alpha \cdot \mathrm{CrossAttn}(\mathbf{Z}^{(b)}_{past}, \{\mathbf{Z}^{(b')}_{past}\}_{b' \neq b}),
 \end{equation}
@@ -101,33 +104,32 @@ In all experiments, $\alpha$ is initialized to $0.1$ and optimized end-to-end wi
 
 \subsubsection{Band-wise Latent Projection}
 
-Bands can exhibit distinct temporal patterns over the forecasting horizon.
-Separate linear projections map their historical latent states to future patch states:
+Latent projection carries each band's historical representation into the forecast horizon, allowing bands to follow distinct temporal dynamics.
+Separate linear maps predict all future latent patch states in one pass:
 \begin{equation}
     \mathbf{Z}^{(b)}_{future} = \mathrm{Proj}^{(b)}(\mathrm{Flatten}(\hat{\mathbf{Z}}^{(b)}_{past})) \in \mathbb{R}^{M \times D},
 \end{equation}
 where $M$ is the number of future patches.
 Each projection $\mathrm{Proj}^{(b)}$ is an independent linear layer that maps the flattened past latent states to $M$ future patch states of dimension $D$.
 Each future patch can use the full historical latent window through $\hat{\mathbf{Z}}^{(b)}_{past}$, which already incorporates cross-band context.
-The projection produces all future latent states in a single pass.
 
 
 \subsubsection{Band-wise Location-Scale Decoding}
 \label{subsec:spectral_decoder}
 
-Reconstruction and forecasting both need a signal estimate and its conditional observation scale.
+Location-scale decoding converts latent states into signal contributions and their conditional observation variability.
 The same dual-head decoder reconstructs each historical band from $\hat{\mathbf{Z}}^{(b)}_{past}$ and predicts its future contribution from $\mathbf{Z}^{(b)}_{future}$.
 
 \paragraph{Location Head}
-A band-specific MLP estimates the expected signal contribution:
+To estimate each band's predictable signal contribution, a band-specific MLP maps its latent states to a conditional mean:
 \begin{equation}
     \boldsymbol{\mu}^{(b)} = \mathrm{MLP}_\mu^{(b)}(\mathbf{Z}^{(b)}),
 \end{equation}
 where $\mathbf{Z}^{(b)}$ refers to either past or future latent states.
 
 \paragraph{Scale Head with Cross-Band Context}
-Volatility can persist over time and co-vary across bands.
-Recurrent scale heads capture this persistence and exchange provisional scales as volatility context, complementing the latent attention's exchange of features.
+Scale decoding tracks persistent volatility within each band and uses the other bands' volatility as context.
+Recurrent heads exchange provisional scales, complementing the latent attention's exchange of features.
 Each head first estimates provisional scales, then concatenates the other bands' estimates as context for a second recurrent pass:
 \begin{align}
     \tilde{\mathbf{h}}^{(b)}_t
@@ -144,8 +146,8 @@ Each head first estimates provisional scales, then concatenates the other bands'
 where $\mathrm{GRU}^{(b)}_{\mathrm{vol}}$ maintains a band-specific volatility state and $\xi = 10^{-6}$ ensures numerical stability.
 
 \paragraph{Predictive Aggregation}
-The forecasting target combines all frequency components.
-We aggregate band-wise locations and scales into one time-domain predictive distribution.
+Predictive aggregation combines the component predictions into a distribution for the original forecasting target.
+We synthesize band-wise locations and scales in the time domain.
 Let $\mathcal{B}=\{1,\ldots,B\}$ denote the full set of learned spectral bands.
 The predictive mean and variance are aggregated as
 \begin{align}
