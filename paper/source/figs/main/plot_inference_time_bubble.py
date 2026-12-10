@@ -62,7 +62,7 @@ def main():
     plt.rcParams.update({"font.size":9.4,"axes.labelsize":9.4,"legend.fontsize":9.4,
                         "xtick.labelsize":9.4,"ytick.labelsize":9.4})
     fig, ax = plt.subplots(figsize=(3.3125, 2.18))
-    fig.subplots_adjust(left=0.19, right=0.94, top=0.80, bottom=0.24)
+    fig.subplots_adjust(left=0.19, right=0.94, top=0.78, bottom=0.24)
     labels = {
         "SpecVAE":(.342,.435,"left"), "NsDiff":(.392,.655,"center"),
         "TimeGrad":(.627,1.015,"right"), "CSDI":(.492,.875,"center"),
@@ -81,10 +81,11 @@ def main():
     times=[150,1000,90000]
     handles=[ax.scatter([],[],s=bubble_area(t),color="#999999",alpha=.55,
                         edgecolor="white",linewidth=.5) for t in times]
+    # Reserve space above and below the largest legend marker at final column size.
     fig.legend(handles,[format_time(t) for t in times],loc="upper center",
-               bbox_to_anchor=(.57,1.015),ncol=3,frameon=False,fontsize=9.4,
+               bbox_to_anchor=(.57,.96),ncol=3,frameon=False,fontsize=9.4,
                handletextpad=.5,columnspacing=1.25)
-    fig.text(.02,.94,"Latency",fontsize=9.4,ha="left",va="center")
+    fig.text(.02,.885,"Latency",fontsize=9.4,ha="left",va="center")
     ax.set_xlabel("CRPS (lower is better)",labelpad=2)
     ax.set_ylabel("MSE (lower is better)",labelpad=2)
     ax.set_xlim(.31,.65);ax.set_ylim(.39,1.19)
@@ -93,7 +94,10 @@ def main():
     ax.grid(True,color="#E5E7EB",linewidth=.55)
     ax.spines[["top","right"]].set_visible(False)
     for extension in ["pdf","png","svg"]:
-        fig.savefig(args.output_dir/("inference_time_bubble."+extension),dpi=600,facecolor="white")
+        output = args.output_dir/("inference_time_bubble."+extension)
+        fig.savefig(output,dpi=600,facecolor="white")
+        if extension == "svg":
+            output.write_text("\n".join(line.rstrip() for line in output.read_text().splitlines())+"\n")
     plt.close(fig)
 
 if __name__ == "__main__":
