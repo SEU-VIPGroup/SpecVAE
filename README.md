@@ -23,7 +23,7 @@ python -m pip install matplotlib
 python scripts/render_solar_profile.py --output solar_profile.pdf
 ```
 
-Its CSV and diagnostic metadata are in [supplementary/figure-data](supplementary/figure-data).
+Add `--distinguish-lines` to reproduce the solid-circle and dashed-triangle styles used in main-text Figure 3. Its CSV and diagnostic metadata are in [supplementary/figure-data](supplementary/figure-data).
 
 ## Framework setup
 
