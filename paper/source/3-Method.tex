@@ -13,10 +13,10 @@
 \label{subsec:problem_formulation}
 
 We consider multivariate time series forecasting.
-Let $\boldsymbol{\mathcal{X}} = \{\mathbf{x}_t\}_{t=1}^L$ denote a historical look-back window of length $L$, where $\mathbf{x}_t \in \mathbb{R}^C$ contains $C$ observed variables at time step $t$.
-The objective is to model the conditional predictive distribution of the future horizon $\boldsymbol{\mathcal{Y}} = \{\mathbf{x}_t\}_{t=L+1}^{L+H}$:
+Let $\mathcal{X} = \{\mathbf{x}_t\}_{t=1}^L$ denote a historical look-back window of length $L$, where $\mathbf{x}_t \in \mathbb{R}^C$ contains $C$ observed variables at time step $t$.
+The objective is to model the conditional predictive distribution of the future horizon $\mathcal{Y} = \{\mathbf{x}_t\}_{t=L+1}^{L+H}$:
 \begin{equation}
-    p_\theta(\boldsymbol{\mathcal{Y}} | \boldsymbol{\mathcal{X}}).
+    p_\theta(\mathcal{Y} | \mathcal{X}).
 \end{equation}
 
 Real-world time series admit a natural spectral decomposition: $\mathbf{x}_t = \sum_{b=1}^{B} \mathbf{x}_t^{(b)}$, where each $\mathbf{x}_t^{(b)}$ corresponds to the contribution from frequency band $b$.
@@ -43,11 +43,11 @@ As depicted in Figure~\ref{fig:architecture}, SpecVAE consists of four modules: 
 Fixed frequency cutoffs can split structures that extend across neighboring bins.
 We learn soft spectral masks so the passbands adapt to the data while preserving additive reconstruction.
 To mitigate changes in level and scale, we first apply Reversible Instance Normalization (RevIN)~\cite{Kim2022RevIN}.
-The normalized input $\tilde{\boldsymbol{\mathcal{X}}} \in \mathbb{R}^{L \times C}$ is then decomposed into $B$ adaptive spectral bands.
+The normalized input $\tilde{\mathcal{X}} \in \mathbb{R}^{L \times C}$ is then decomposed into $B$ adaptive spectral bands.
 
 To retain local temporal variation during frequency separation, we apply the Short-Time Fourier Transform (STFT) with a constrained learnable analysis/synthesis window~\cite{GriffinLim1984STFT}:
 \begin{equation}
-    \mathbf{S}_c(f, \tau) = \mathrm{STFT}(\tilde{\boldsymbol{\mathcal{X}}}_{:,c}; \mathbf{w}_\theta),
+    \mathbf{S}_c(f, \tau) = \mathrm{STFT}(\tilde{\mathcal{X}}_{:,c}; \mathbf{w}_\theta),
 \end{equation}
 where $\mathbf{w}_\theta$ is a parameterized window function and $c$ indexes variables.
 The window is initialized from a Hann window, parameterized as $\mathbf{w}_\theta[n]=\mathrm{Softplus}(\mathbf{u}_\theta[n])+\epsilon_w$, and shared by STFT and iSTFT; this positive, shared window satisfies the nonzero overlap-add (NOLA) condition required by normalized iSTFT on covered samples.
@@ -65,9 +65,9 @@ Each adaptive band is obtained by softly assigning the time-frequency coefficien
 \end{equation}
 and each band's time-domain signal is reconstructed via the inverse STFT:
 \begin{equation}
-    \tilde{\boldsymbol{\mathcal{X}}}^{(b)} = \mathrm{iSTFT}(\mathbf{S}^{(b)}; \mathbf{w}_\theta) \in \mathbb{R}^{L \times C}.
+    \tilde{\mathcal{X}}^{(b)} = \mathrm{iSTFT}(\mathbf{S}^{(b)}; \mathbf{w}_\theta) \in \mathbb{R}^{L \times C}.
 \end{equation}
-The partition-of-unity constraint gives $\sum_b \mathbf{S}^{(b)}_c(f,\tau)=\mathbf{S}_c(f,\tau)$; linear normalized iSTFT then yields additive band signals such that $\tilde{\boldsymbol{\mathcal{X}}} \approx \sum_{b} \tilde{\boldsymbol{\mathcal{X}}}^{(b)}$ up to numerical and boundary effects.
+The partition-of-unity constraint gives $\sum_b \mathbf{S}^{(b)}_c(f,\tau)=\mathbf{S}_c(f,\tau)$; linear normalized iSTFT then yields additive band signals such that $\tilde{\mathcal{X}} \approx \sum_{b} \tilde{\mathcal{X}}^{(b)}$ up to numerical and boundary effects.
 
 We use $B=3$ adaptive bands, with logits initialized from coarse low-, mid-, and high-frequency templates.
 End-to-end training adapts the passbands at the dataset level; the formulation also permits other band counts.
@@ -82,7 +82,7 @@ To generate alternative trajectories consistent with each band's history, we pla
 Sampling this distribution allows variation between decoded trajectories, while the decoder scale specifies observation variability conditional on a latent realization.
 Band-specific posteriors keep these alternatives tied to their source components.
 
-For each band, we first segment $\tilde{\boldsymbol{\mathcal{X}}}^{(b)}$ into $N$ non-overlapping patches $\boldsymbol{\mathcal{P}}^{(b)} \in \mathbb{R}^{N \times P \times C}$, where $P$ is the patch length.
+For each band, we first segment $\tilde{\mathcal{X}}^{(b)}$ into $N$ non-overlapping patches $\boldsymbol{\mathcal{P}}^{(b)} \in \mathbb{R}^{N \times P \times C}$, where $P$ is the patch length.
 A band-specific encoder $E_\phi^{(b)}$ maps these patches to a stochastic latent representation:
 \begin{equation}
     q_\phi(\mathbf{Z}^{(b)}_{past} | \boldsymbol{\mathcal{P}}^{(b)}) = \mathcal{N}(\boldsymbol{\mu}_z^{(b)}, \boldsymbol{\sigma}_z^{(b)2}),
@@ -171,7 +171,7 @@ Supplementary Material~\ref{appendix:synthetic_frequency_localization} uses this
 
 The aggregated future likelihood supervises the combined forecast.
 Band-wise historical reconstruction provides a matched target for each path, anchoring the allocation of uncertainty across bands.
-We combine these losses with latent KL regularization, using $\tilde{\boldsymbol{\mathcal{X}}}^{(b)}$ as the reconstruction target and the observed $\boldsymbol{\mathcal{Y}}$ as the forecasting target.
+We combine these losses with latent KL regularization, using $\tilde{\mathcal{X}}^{(b)}$ as the reconstruction target and the observed $\mathcal{Y}$ as the forecasting target.
 The KL term regularizes each band's variational posterior toward a standard Gaussian prior, with $\beta$ controlling its weight.
 The total loss $\mathcal{L}$ is:
 \begin{align}
