@@ -32,7 +32,7 @@ def main():
     ax.plot(freq, residual, color="#2B2F34" if args.distinguish_lines else "#222222",
             lw=1.6, label="Residual spectral energy",
             **(residual_style if args.distinguish_lines else {}))
-    ax.plot(freq, uncertainty, color="#80AED3" if args.distinguish_lines else "#0072B2",
+    ax.plot(freq, uncertainty, color="#EA5D54" if args.distinguish_lines else "#0072B2",
             lw=1.6, label="Predicted uncertainty",
             **(uncertainty_style if args.distinguish_lines else {}))
     padding = 0.006 if args.distinguish_lines else 0
