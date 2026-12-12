@@ -75,7 +75,7 @@ Within these passbands, STFT coefficients and decoded scales retain temporal and
 \subsubsection{Band-wise Variational Encoding}
 
 Variational encoding represents multiple plausible trajectories for each band while preserving their component identity.
-We place a variational distribution over historical latent states; sampling it produces alternative decoded trajectories.
+We sample historical latent states from a variational posterior conditioned on each band's input patches.
 The decoder scale describes observation variability conditional on each latent realization.
 
 For each band, we first segment $\tilde{\mathcal{X}}^{(b)}$ into $N$ non-overlapping patches $\boldsymbol{\mathcal{P}}^{(b)} \in \mathbb{R}^{N \times P \times C}$, where $P$ is the patch length.
@@ -143,7 +143,7 @@ Predictive aggregation combines the component predictions into a distribution fo
 Inverse RevIN restores the original data units after combining the normalized band outputs.
 Let $\mathcal{B}=\{1,\ldots,B\}$ denote the full set of learned spectral bands.
 Let $\mathbf{r}\in\mathbb{R}_{>0}^C$ be the current window's per-channel inverse-RevIN scale factor, including the absolute inverse affine gain when enabled.
-The predictive mean and variance are aggregated as
+Given sampled latent states, the conditional predictive mean and observation variance are aggregated as
 \begin{align}
     \boldsymbol{\mu}_t &= \mathrm{RevIN}^{-1}\left(\sum_{b \in \mathcal{B}} \boldsymbol{\mu}^{(b)}_t\right), \\
     \boldsymbol{\sigma}_t^2 &= \mathbf{r}^2\odot\sum_{b \in \mathcal{B}} \boldsymbol{\sigma}^{(b)2}_t.
@@ -160,8 +160,7 @@ To inspect how predicted uncertainty is allocated across frequencies, we retain 
 \begin{equation}
     \boldsymbol{\sigma}^2(f, t) \triangleq \mathbf{r}^2\odot\sum_{b=1}^{B} \mathbf{M}^{(b)}(f)\boldsymbol{\sigma}^{(b)2}_t,
 \end{equation}
-which attributes decoded scales to learned frequency coordinates in original data units.
-This profile supports diagnosis alongside the time-domain predictive distribution.
+which attributes decoded scales to learned frequency coordinates in original data units for diagnosis.
 Future decoded contributions can extend beyond their source passbands; masked inputs, band-specific paths, and historical reconstruction anchor their frequency locality.
 
 
