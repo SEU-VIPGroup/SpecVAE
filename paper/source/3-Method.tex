@@ -167,39 +167,39 @@ Future decoded contributions can extend beyond their source passbands; masked in
 \subsection{Training Objective}
 \label{subsec:objective}
 
-The aggregated future likelihood supervises the combined forecast.
-Band-wise historical reconstruction provides a matched target for each path, anchoring the allocation of uncertainty across bands.
-We combine these losses with latent KL regularization, using $\tilde{\mathcal{X}}^{(b)}$ as the reconstruction target and the observed $\mathcal{Y}$ as the forecasting target.
-The KL term regularizes each band's variational posterior toward a standard Gaussian prior, with $\beta$ controlling its weight.
-The total loss $\mathcal{L}$ is:
+Training combines band-wise historical reconstruction, aggregate future prediction, and latent regularization.
+Historical reconstruction trains each band's shared decoder on a matched target, so these parameters also support future prediction.
+Writing $q_\phi$ for the joint posterior over all bands' historical latent states, we minimize
 \begin{align}
-    \mathcal{L} &= \sum_{b=1}^{B} \underbrace{\mathcal{L}^{(b)}_{rec}}_{\text{Band-$b$ recon.}}
-    + \underbrace{\mathcal{L}_{pred}}_{\text{Aggregated future NLL}} \nonumber \\
-    &\quad + \beta \sum_{b=1}^{B} D_{KL}(q_\phi(\mathbf{Z}^{(b)}_{past} | \boldsymbol{\mathcal{P}}^{(b)}) \| \mathcal{N}(0, \mathbf{I})).
+    \mathcal{L} &= \mathbb{E}_{q_\phi}\!\left[
+    \sum_{b=1}^{B}\mathcal{L}^{(b)}_{rec}+\mathcal{L}_{pred}
+    \right] \nonumber \\
+    &\quad +\beta\sum_{b=1}^{B}\mathcal{K}^{(b)}.
 \end{align}
+Both NLL terms are conditional on the sampled latent states.
+A single joint posterior draw per training example provides a Monte Carlo estimate of their expectation.
 
-To train each location together with its local uncertainty, reconstruction uses heteroscedastic Gaussian NLL.
-For band $b$ and a target sequence $\mathbf{u}^{(b)}$ of length $T$:
+For a length-$T$ target, let $\ell_T(\mathbf{u};\boldsymbol{\mu},\boldsymbol{\sigma})$ denote the Gaussian NLL:
 \begin{equation}
-    \mathcal{L}^{(b)}_{\mathrm{NLL}}(\mathbf{u}^{(b)}) = \frac{1}{TC} \sum_{t,c} \left( \log \boldsymbol{\sigma}^{(b)}_{t,c} + \frac{(\mathbf{u}^{(b)}_{t,c} - \boldsymbol{\mu}^{(b)}_{t,c})^2}{2\boldsymbol{\sigma}^{(b)2}_{t,c}} \right).
-    \label{eq:band_nll}
+    \ell_T=\frac{1}{TC}\sum_{t,c}\left(
+    \log\boldsymbol{\sigma}_{t,c}
+    +\frac{(\mathbf{u}_{t,c}-\boldsymbol{\mu}_{t,c})^2}
+    {2\boldsymbol{\sigma}_{t,c}^2}\right).
+    \label{eq:gaussian_nll}
 \end{equation}
-For historical reconstruction, $\mathcal{L}^{(b)}_{rec}=\mathcal{L}^{(b)}_{\mathrm{NLL}}(\tilde{\mathcal{X}}^{(b)})$ with $T=L$.
-The squared residual term weights mean errors by inverse variance, while the log-scale term penalizes increasing that variance.
-Optimizing them together ties the estimated scale to reconstruction difficulty within each band.
-The future prediction term uses the same Gaussian NLL on the aggregated output:
-\begin{equation}
-    \mathcal{L}_{pred}
-    =
-    \frac{1}{HC}\sum_{t,c}
-    \left(
-    \log \boldsymbol{\sigma}_{t,c}
-    +
-    \frac{(\mathbf{y}_{t,c}-\boldsymbol{\mu}_{t,c})^2}{2\boldsymbol{\sigma}_{t,c}^2}
-    \right),
-    \label{eq:future_nll}
-\end{equation}
-where $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$ are obtained by predictive aggregation in Eq.~\eqref{eq:variance_aggregation}.
-Reconstruction uses normalized band targets and parameters, while the future likelihood uses observations and aggregated parameters in original units.
+We use $\mathcal{L}^{(b)}_{rec}=\ell_L(\tilde{\mathcal{X}}^{(b)};\boldsymbol{\mu}^{(b)},\boldsymbol{\sigma}^{(b)})$ with historical decoder outputs in normalized coordinates.
+The future term $\mathcal{L}_{pred}=\ell_H(\mathcal{Y};\boldsymbol{\mu},\boldsymbol{\sigma})$ uses the aggregated parameters from Eq.~\eqref{eq:variance_aggregation} in original data units.
+This loss jointly trains the band-specific projections and decoder heads against the complete future sequence.
+Inverse variance weights residual errors, while the log-scale term penalizes scale inflation, tying each band's estimated uncertainty to its reconstruction difficulty.
 
+To regularize the encoder posterior, we use the standard Gaussian prior $p_0=\mathcal{N}(0,\mathbf{I}_D)$ and average KL over the $N$ historical patches:
+\begin{equation}
+    \mathcal{K}^{(b)}=\frac{1}{N}\sum_{n=1}^{N}
+    D_{\mathrm{KL}}\!\left(
+    q_\phi(\mathbf{Z}^{(b)}_{past,n}\mid\boldsymbol{\mathcal{P}}^{(b)})
+    \,\|\,p_0\right).
+    \label{eq:latent_kl}
+\end{equation}
+The Gaussian KL sums over latent dimensions and is averaged over historical patches within each band.
+Band contributions are summed, all loss terms are averaged over the minibatch, and $\beta$ controls the KL weight.
 The reconstruction-gradient analysis and idealized spectral weighting derivation are provided in Supplementary Material~\ref{appendix:spectral_weighting}.
