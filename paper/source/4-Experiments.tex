@@ -125,4 +125,8 @@ A smaller parameter count can therefore coexist with slower forecasting when gen
 This explains why the latency ranking differs from the parameter-count ranking in Supplementary Material~\ref{appendix:efficiency_details}.
 SpecVAE's training batch takes longer than NsDiff's, so the computational gain concerns inference.
 These timings use 20 samples, while the main quality evaluation uses 100.
-SpecVAE also uses less inference memory than NsDiff, while TimeGrad and TimeDiff require less memory than SpecVAE under this setting.
+
+\begin{samepage}
+SpecVAE uses less inference memory than NsDiff, while TimeGrad and TimeDiff use less memory than SpecVAE.
+\par
+\end{samepage}
