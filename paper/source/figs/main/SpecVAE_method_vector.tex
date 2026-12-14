@@ -27,7 +27,7 @@
  \draw[draw=muted,line width=.6pt] (\a,117)--(\b,117);
  \node[title] at (\cx,136) {\txt};
 }
-\foreach \a/\b/\cx/\txt in {0/43/21.5/{Input},384/441/412.5/{Predictive\\Aggregation},450/504/477/{Forecast}}{
+\foreach \a/\b/\cx/\txt in {0/35/17.5/{Input},384/441/412.5/{Predictive\\Aggregation},450/504/477/{Forecast}}{
  \draw[box,fill=white] (\a,31) rectangle (\b,117);
  \path[fill=bandblue!18] (\a+.4,93) rectangle (\b-.4,116.6);
  \draw[draw=muted,line width=.6pt] (\a,93)--(\b,93);
@@ -36,12 +36,12 @@
 % Normalization and STFT operate sequentially before the adaptive masks.
 \node[box,minimum width=36pt,minimum height=17pt,fill=white] (revin) at (63,84) {RevIN};
 \node[box,minimum width=36pt,minimum height=17pt,fill=white] (stft) at (63,58) {STFT};
-\draw[edge] (43,74)--(44,74)|-(revin.west);
+\draw[edge] (35,84)--(revin.west);
 \draw[edge] (revin.south)--(stft.north);
 \draw[edge] (stft.east)--(85,58);
-\node at (21.5,84) {$\mathcal{X}$};
-\draw[ink,line width=.6pt] plot[domain=0:36,samples=100] ({3+\x},{60+5*sin(\x*24)+2*sin(\x*83)});
-\draw[ink!75,line width=.55pt] plot[domain=0:36,samples=100] ({3+\x},{45+4*sin(\x*24+25)+2*sin(\x*75)});
+\node at (17.5,84) {$\mathcal{X}$};
+\draw[ink,line width=.6pt] plot[domain=0:36,samples=100] ({3+28*\x/36},{60+5*sin(\x*24)+2*sin(\x*83)});
+\draw[ink!75,line width=.55pt] plot[domain=0:36,samples=100] ({3+28*\x/36},{45+4*sin(\x*24+25)+2*sin(\x*75)});
 % Mask profiles are schematic, as stated in the caption.
 \node at (121.5,104) {$\mathbf M^{(b)}(f)$};
 \draw[->,draw=muted,line width=.6pt] (100,48)--(145,48);
