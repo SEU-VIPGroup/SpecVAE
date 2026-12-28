@@ -4,8 +4,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from probts.model.nn.prob.k2VAE.RevIN import RevIN
-from probts.model.nn.prob.k2VAE.koopman import MLP
+from .RevIN import RevIN
+from .koopman import MLP
 
 
 class CrossBandAttention(nn.Module):

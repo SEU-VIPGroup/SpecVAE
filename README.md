@@ -1,4 +1,22 @@
-# SpecVAE
+# SpecVAE and SpecVAE+
+
+| Version | Method | Getting started |
+| --- | --- | --- |
+| SpecVAE (AAAI-27) | Three-band variational forecasting with frequency-aware location and scale | [Paper](paper/SpecVAE_AAAI2027.pdf) · [ProbTS setup](#framework-setup) |
+| SpecVAE+ | Spectral continuation and residual dependence modeling | [Standalone PyTorch guide](specvae_plus/README.md) · [Model](specvae_plus/model.py) |
+
+## SpecVAE+
+
+SpecVAE+ reuses the SpecVAE backbone and adds phase-aligned continuation and correlated forecast errors. Run from the repository root with Python 3.10+ and the [benchmark files](specvae_plus/README.md#benchmark-data).
+
+```bash
+python -m pip install -r specvae_plus/requirements.txt
+python -m specvae_plus --dataset ETTh1 --data-dir datasets --seed 1
+```
+
+The [SpecVAE+ guide](specvae_plus/README.md) covers training, calibration, checkpoint inference and the nine-dataset benchmark. The remaining sections describe the original conference release.
+
+## SpecVAE (AAAI-27)
 
 Implementation and supplementary material for **Beyond Temporal Heteroscedasticity: Frequency-Aware Uncertainty Dynamics for Probabilistic Time Series Forecasting** (AAAI-27 Main Track).
 
@@ -54,7 +72,7 @@ Follow the upstream framework's installation and dataset instructions for CUDA, 
 
 ## Installation Into a Host Framework
 
-This artifact is an adapter package. It requires the public ProbTS/K2VAE framework dependencies described above.
+The original conference release is an adapter package. It requires the public ProbTS/K2VAE framework dependencies described above.
 
 From this package root, install the method files into a host repository:
 
@@ -113,7 +131,7 @@ python -m unittest discover -s tests -p 'test_collect_specvae_results.py'
 python -m unittest discover -s tests -p 'test_early_stopping_wiring.py'
 ```
 
-`tests.test_specvae_components` additionally requires the host framework modules imported by SpecVAE, including `probts.model.nn.prob.k2VAE.RevIN` and `probts.model.nn.prob.k2VAE.koopman.MLP`.
+Run `python -m pytest -q tests` to check both versions locally. The bundled RevIN and MLP layers support standalone tests and SpecVAE+. The conference installer continues to use the host framework’s layers.
 
 The full launcher passes dataset-specific expected pairs to the collector, so ILI is summarized at horizon 36 and the other datasets at horizon 192.
 
