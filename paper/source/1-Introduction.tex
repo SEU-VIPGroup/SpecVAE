@@ -1,11 +1,12 @@
 \section{Introduction}
 \label{sec:intro}
 
-Probabilistic time series forecasting estimates the distribution of future observations to support decisions under uncertainty in applications such as energy and finance~\cite{Gneiting2014ProbForecasting,Hong2016ProbLoadForecast,Sezer2020FinanceDL}.
+Probabilistic time series forecasting estimates the distribution of future observations to support decisions under uncertainty~\cite{Gneiting2014ProbForecasting}.
+Forecasting supports decisions in energy and finance~\cite{Hong2016ProbLoadForecast,Sezer2020FinanceDL} and network management~\cite{Huo2026DeepSTGCN}.
 Latent-variable~\cite{Wu2025K2VAE,Wei2025TARFVAE} and diffusion-based forecasters~\cite{Rasul2021TimeGrad,Ye2025NsDiff} represent alternative future trajectories, while heteroscedastic regression learns input-dependent predictive scales~\cite{Nix1994MeanVariance,lazaro2011variational}.
 We focus on aleatoric uncertainty arising from inherent observational variability, whose magnitude can depend on the observed history and change over the prediction horizon~\cite{wen2026survey}.
 
-However, real-world time series combine trends, seasonal cycles, and high-frequency fluctuations~\cite{Oppenheim1999DiscreteTimeSignal}, whose uncertainty levels can differ and evolve over time.
+However, real-world time series combine trends, seasonal cycles, and high-frequency fluctuations~\cite{Oppenheim1999DiscreteTimeSignal,Jia2021MultiScale}, whose uncertainty levels can differ and evolve over time.
 We refer to this structure as spectral heteroscedasticity.
 Uncertainty concentrated in slow changes produces different trajectory variations from uncertainty concentrated in rapid fluctuations.
 As Figure~\ref{fig:motivation} illustrates, the two allocations can nevertheless share the same predictive mean and temporal scale $\sigma_t$.

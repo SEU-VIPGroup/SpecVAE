@@ -11,13 +11,14 @@ SpecVAE places the location-scale parameterization within learned spectral bands
 
 \paragraph{Spectral decomposition}
 Signal decomposition complements uncertainty parameterization.
+Wavelet methods model traffic at multiple resolutions~\cite{Peng2013Multiresolution} and augment TimesNet for load forecasting~\cite{Lin2025WaveTimes}.
 DLinear combines decomposition with linear forecasting~\cite{Zeng2023DLinear}; Autoformer and FEDformer combine it with temporal or spectral processing~\cite{Wu2021Autoformer,zhou2022fedformer}.
-FITS and FreTS learn frequency-domain transformations~\cite{Xu2023FITS,yi2024frequency}.
-FilterTS~\cite{Wang2025FilterTS} extracts stable and shared components with static global and dynamic cross-variable filters.
+FITS and FreTS learn spectral transformations~\cite{Xu2023FITS,yi2024frequency}.
+FilterTS~\cite{Wang2025FilterTS} uses static global and dynamic cross-variable filters.
 DTAF~\cite{Lu2026DTAF} combines temporal stabilization with frequency differencing.
 CloudPredUNet uses patch-wise Fourier correlation for satellite cloud prediction~\cite{he2026cloudpredunet}.
 FreDN~\cite{An2026FreDN} learns complementary sigmoid masks over embedded Fourier coefficients to separate trend and seasonal components, training point forecasts with frequency-domain absolute error.
-SpecVAE uses soft multi-band STFT masks with a heteroscedastic reconstruction likelihood, making decomposition support both signal modeling and uncertainty estimation.
+SpecVAE couples soft multi-band STFT masks with heteroscedastic reconstruction, linking component learning to uncertainty estimation.
 
 \paragraph{Probabilistic residual modeling}
 Frequency decomposition also supports probabilistic residual modeling.
