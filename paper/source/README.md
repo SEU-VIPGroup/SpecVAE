@@ -6,7 +6,7 @@ Build from this directory with PDFLaTeX and BibTeX:
 latexmk -pdf -interaction=nonstopmode -halt-on-error SpecVAE_AAAI2027.tex
 ```
 
-The main paper ends its content on page 7; the complete PDF has 9 pages including acknowledgments and references. The funding acknowledgment follows the corresponding-author statement in the same first-page star footnote, without a separate number. Definitions, model equations, and the training objective remain in the main paper. Gradient derivations and the fixed-variance spectral analysis are in Supplementary Material E.
+The main paper ends its content on page 7; the complete PDF has 9 pages including acknowledgments and references. Funding is credited in an unnumbered Acknowledgments section on page 8, before References. The first-page star footnote contains only the corresponding-author statement. The abstract contains no URL; the code and supplementary-material repository is listed in the official links environment immediately after the abstract, aligned with the main text. Definitions, model equations, and the training objective remain in the main paper. Gradient derivations and the fixed-variance spectral analysis are in Supplementary Material E.
 
 The main experiments include the nine-dataset comparison, component ablations, frequency localization on synthetic data, alignment with residual spectra, spectral alignment across datasets, qualitative ETTh1 prediction intervals, and inference efficiency. Full auxiliary results and additional qualitative windows remain in the supplementary PDF.
 

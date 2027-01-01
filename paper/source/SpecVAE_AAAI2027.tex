@@ -33,7 +33,7 @@
 % Use the standard title-note mechanism; omit note text during title measurement.
 \newcommand{\correspondingauthornote}{%
   \ifx\thanks\relax\else
-    \thanks{Corresponding author.\par\noindent This work was supported by National Natural Science Foundation of China under Grant (62522602, 62272231), Basic Research Program of Jiangsu under Grant (BK20250073), the Fundamental Research Funds for the Central Universities (4009002401, 2242025K30024), and the Big Data Computing Center of Southeast University.}%
+    \thanks{Corresponding author.}%
   \fi
 }
 
@@ -79,14 +79,20 @@ To capture this structure, we treat uncertainty as a time-varying property of ea
 Specifically, we propose \method{}, a variational forecaster that uses adaptive spectral masks to separate components, variational encoders and band-specific projections to model their evolution, cross-band interactions to exchange information, and location-scale decoders to estimate band-wise means and scales for predictive aggregation.
 On nine real-world benchmarks, \method{} achieves the lowest CRPS and QICE in the main comparison and the lowest MAE and MSE on eight datasets, while synthetic and real-data analyses connect its uncertainty allocation to frequency-localized noise and residual energy.
 These findings show that learning uncertainty across spectral components can improve aggregate forecasting quality while making the learned uncertainty allocation explicit.
-Code and supplementary material are available at \url{https://github.com/SEU-VIPGroup/SpecVAE}.
 \end{abstract}
+
+\begin{links}
+\link{Code and supplementary material}{https://github.com/SEU-VIPGroup/SpecVAE}
+\end{links}
 
 \input{1-Introduction}
 \input{2-related-work-aaai}
 \input{3-Method}
 \input{4-Experiments}
 \input{5-Conclusion}
+
+\section*{Acknowledgments}
+This work was supported by National Natural Science Foundation of China under Grant (62522602, 62272231), Basic Research Program of Jiangsu under Grant (BK20250073), the Fundamental Research Funds for the Central Universities (4009002401, 2242025K30024), and the Big Data Computing Center of Southeast University.
 
 \bibliography{example_paper}
 

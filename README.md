@@ -141,7 +141,7 @@ The launchers use `LIMIT_TRAIN_BATCHES=100` by default. Appendix F reports datas
 
 ## Acknowledgments
 
-This research work is supported by the Big Data Computing Center of Southeast University.
+This work was supported by National Natural Science Foundation of China under Grant (62522602, 62272231), Basic Research Program of Jiangsu under Grant (BK20250073), the Fundamental Research Funds for the Central Universities (4009002401, 2242025K30024), and the Big Data Computing Center of Southeast University.
 
 The implementation builds on the ProbTS-based K²VAE framework linked above.
 
